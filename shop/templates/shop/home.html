@@ -1,0 +1,48 @@
+
+{% extends 'shop/base.html' %}
+
+{% block title %}Home | PaddleHub{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Explore Beyond the Shore</h1>
+        <p>Discover quality kayaks and canoes for your next adventure.</p>
+        <a href="#products" class="btn">Explore Products</a>
+    </div>
+</section>
+
+<section class="products-section" id="products">
+    <h2>Our Products</h2>
+
+    <div class="product-grid">
+
+        {% for product in products %}
+        <div class="product-card">
+
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.make }} {{ product.model }}">
+            {% endif %}
+
+            <div class="product-info">
+                <h3>{{ product.make }} {{ product.model }}</h3>
+
+                <p>{{ product.product_type }}</p>
+
+                <p class="price">
+                    Rs. {{ product.price }}
+                </p>
+
+                <p>Stock: {{ product.stock_quantity }}</p>
+            </div>
+
+        </div>
+        {% empty %}
+            <p>No products are currently available.</p>
+        {% endfor %}
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Shop | PaddleHub{% endblock %}
+
+{% block content %}
+
+<section class="shop-section">
+    <h1>Explore Our Collection</h1>
+    <p>Find the perfect canoe or kayak for your next adventure.</p>
+
+    <!-- product filters -->
+     <form method="GET" class="filter-form">
+
+        <div class="filter-group">
+            <label for="make">Make</label>
+            <select name="make" id="make">
+                <option value="">All Makes</option>
+                {% for item in makes %}
+                <option value="{{ item }}"
+                {% if request.GET.make == item %}selected{% endif %}
+                >{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Construction Type</label>
+            <select name="construction">
+                <option value="">All Types</option>
+                {% for construction in constructions %}
+                <option value="{{ construction }}"
+                {% if request.GET.construction == construction %}selected{% endif %}>
+                    {{ construction }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Minimum Price</label>
+            <input type="number" name="min_price"
+            value="{{ request.GET.min_price }}"
+            placeholder="Minimum price">
+        </div>
+        
+        <div>
+             <label>Maximum Price</label>
+            <input type="number" name="max_price"
+            value="{{ request.GET.max_price }}"
+            placeholder="Maximum price">
+        </div>
+
+        <div>
+            <label>Sort By</label>
+            <select name="sort">
+                <option value="">Default</option>
+                <option value="low"{% if request.GET.sort == 'low'%}selected{% endif %}>Price: Low to High</option>
+                <option value="high" {% if request.GET.sort == 'high' %}selected{% endif %}>Price: High to low</option>
+            </select>
+        </div>
+
+        <button type="submit">Apply Filters</button>
+        <a href="{% url 'product_list' %}">Clear Filters</a>
+     </form>
+
+     <!-- products -->
+      <div class="product-grid">
+
+        {% for product in products %}
+
+        <div class="product-card">
+
+            {% if product.image %}
+            <img src="{{ product.image.url }}"
+            alt="{{ product.make }} {{ product.model }}">
+            {% else %}
+            <div class="no-image">No Image Available</div>
+            {% endif %}
+
+            <div class="product-info">
+                <span class="product-type">
+                    {{ product.product_type }}
+                </span>
+                <h3>{{ product.make }} {{ product.model }}</h3>
+                <p>{{ product.product_type }}</p>
+                <p>{{ product.construction_type }}</p>
+
+                <p class="price">
+                    Rs. {{ product.price }}
+                </p>
+
+                <p class="stock">
+                    Available stock: {{ product.stock_quantity }}
+                </p>
+                <a href="{% url 'product_detail' product.id %}" class="btn">View Details</a>
+            </div>
+        </div>
+        {% empty %}
+        <p>No products match your search.</p>
+        {% endfor %}
+      </div>
+</section>
+{% endblock %}

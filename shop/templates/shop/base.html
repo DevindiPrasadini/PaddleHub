@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}PaddleHub{% endblock %}</title>
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+        
+    </head>
+    <body>
+        <header>
+            <nav class="navbar">
+                <a href="/" class="logo">PaddleHub</a>
+
+                <div class="nav-links">
+                    <a href="/">Home</a>
+                    <a href="{% url 'product_list' %}">Shop</a>
+                    <a href="#">About</a>
+                    <a href="#">Contact</a>
+                    <a href="/admin/">Admin</a>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            {% block content %}{% endblock %}
+           
+        </main>
+
+        <footer>
+            <p>&copy; 2026 PaddleHub. Explore Beyond the Shore.</p>
+        </footer>
+    </body>
+</html>
