@@ -23,6 +23,8 @@
 
             {% if product.image %}
                 <img src="{{ product.image.url }}" alt="{{ product.make }} {{ product.model }}">
+            {% else %}
+            <div class="no-image">No Image Available</div>
             {% endif %}
 
             <div class="product-info">
@@ -35,6 +37,17 @@
                 </p>
 
                 <p>Stock: {{ product.stock_quantity }}</p>
+
+                {% if product.stock_quantity > 0 %}
+                <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn">Add to Cart</button>
+                </form>
+                {% else %}
+                <p class="stock">Out of Stock</p>
+                {% endif %}
+
+                <a href="{% url 'product_detail' product.id %}" class="btn">View Details</a>
             </div>
 
         </div>

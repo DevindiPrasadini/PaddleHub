@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from .models import Product
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render,redirect, get_object_or_404
+
 
 def home(request):
     products = Product.objects.filter(
@@ -66,3 +67,83 @@ def product_detail(request, product_id):
     return render(request, 'shop/product_detail.html',{
         'product':product
     })
+
+def add_to_cart(request, product_id):
+    product = get_object_or_404(Product, id=product_id)
+
+    if product.stock_quantity <= 0:
+        return redirect('product_detail', product_id=product.id)
+
+    cart = request.session.get('cart', {})
+
+    product_id = str(product.id)
+
+    if product_id in cart:
+        if cart[product_id] < product.stock_quantity:
+            cart[product_id] += 1
+
+    else:
+            cart[product_id] = 1
+
+    request.session['cart'] = cart
+
+    return redirect('cart')
+
+def cart(request):
+        cart_data = request.session.get('cart', {})
+
+        cart_items = []
+        total = 0
+
+        for product_id, quantity in cart_data.items():
+            product = get_object_or_404(Product, id=product_id)
+
+            subtotal = product.price * quantity
+            total += subtotal
+
+            cart_items.append({
+                'product':product,
+                'quantity':quantity,
+                'subtotal':subtotal
+            })
+
+        context = {
+                'cart_items' : cart_items,
+                'total' : total
+        }
+
+        return render(request, 'shop/cart.html', context)
+
+def remove_from_cart(request, product_id):
+     cart = request.session.get('cart', {})
+
+     product_id = str(product_id)
+
+     if product_id in cart:
+          del cart[product_id]
+
+     request.session['cart'] = cart
+
+     return redirect('cart')
+
+def update_cart(request, product_id):
+     if request.method == 'POST':
+          cart = request.session.get('cart', {})
+          product_id = str(product_id)
+
+          product = get_object_or_404(Product, id=product_id)
+
+          quantity = int(request.POST.get('quantity', 1))
+
+          if quantity <= 0:
+               cart.pop(product_id, None)
+
+          elif quantity <= product.stock_quantity:
+               cart[product_id] = quantity
+
+          else:
+               cart[product_id] = product.stock_quantity
+
+          request.session['cart'] = cart
+     
+     return redirect('cart')

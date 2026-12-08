@@ -23,3 +23,10 @@ class OrderAdmin(admin.ModelAdmin):
     list_filter = ('status','payment_method')
     search_fields = ('customer_name','email')
     inlines = [OrderItemInline]
+
+@admin.register(TrialBooking)
+class TrailBookingAdmin(admin.ModelAdmin):
+    list_display = ('customer_name', 'product','booking_date','participants','phone','created_at')
+    list_filter = ('booking_date','product')
+    search_fields = ('customer_name','email','phone')
+    ordering = ('booking_date',)

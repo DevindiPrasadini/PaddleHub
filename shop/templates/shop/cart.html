@@ -1,0 +1,66 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Shopping Cart | PaddleHub{% endblock %}
+
+{% block content %}
+
+<section class="shop-section">
+    <h1>Your Shopping Cart</h1>
+
+    {% if cart_items %}
+
+    <div class="cart-container">
+        {% for item in cart_items %}
+
+        <div class="cart-item">
+            {% if item.product.image %}
+            <img 
+            src="{{ item.product.image.url }}"
+            alt="{{ item.product.make }} {{ item.product.model }}"
+            class="cart-product-image">
+
+            {% else %}
+            <div class="no-image">No Image Available</div>
+            {% endif %}
+            <div class="cart-item-info">
+                <h3>{{ item.product.make }} {{ item.product.model}}</h3>
+
+                <form method="POST" action="{% url 'update_cart' item.product.id %}" class="quantity-form">
+                    {% csrf_token %}
+
+                    <label>Quantity:</label>
+
+                    <button type="submit" name="quantity" value="{{ item.quantity|add:'-1'}}" class="quantity-btn">-</button>
+
+                    <span>{{ item.quantity }}</span>
+
+                     <button type="submit" name="quantity" value="{{ item.quantity|add:'1'}}" class="quantity-btn">+</button>
+                    </form>
+                <p>Price: Rs. {{ item.product.price }}</p>
+                <p>Subtotal: Rs. {{ item.subtotal }}</p>
+
+                <form method="POST" action="{% url 'remove_from_cart' item.product.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn remove-btn">
+                        Remove
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="cart-total">
+            <h2>Total: Rs. {{ total }}</h2>
+        </div>
+
+        <a href="{% url 'product_list' %}" class="btn">Continue Shopping</a>
+
+
+    </div>
+    {% else %}
+    <p>Your shopping cart is currently empty.</p>
+    <a href="{% url 'product_list' %}" class="btn">Browse Products</a>
+    {% endif %}
+</section>
+
+{% endblock %}

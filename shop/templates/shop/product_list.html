@@ -4,6 +4,8 @@
 
 {% block content %}
 
+
+
 <section class="shop-section">
     <h1>Explore Our Collection</h1>
     <p>Find the perfect canoe or kayak for your next adventure.</p>
@@ -82,7 +84,7 @@
                     {{ product.product_type }}
                 </span>
                 <h3>{{ product.make }} {{ product.model }}</h3>
-                <p>{{ product.product_type }}</p>
+                
                 <p>{{ product.construction_type }}</p>
 
                 <p class="price">
@@ -92,7 +94,19 @@
                 <p class="stock">
                     Available stock: {{ product.stock_quantity }}
                 </p>
-                <a href="{% url 'product_detail' product.id %}" class="btn">View Details</a>
+                <div class="card-actions">
+                    <a href="{% url 'product_detail' product.id %}" class="btn">View Details</a>
+
+                    {% if product.stock_quantity > 0 %}
+                    <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn">Add to Cart</button>
+                    </form>
+                    {% else %}
+                    <p>Out of Stock</p>
+                    {% endif %}
+                </div>
+                
             </div>
         </div>
         {% empty %}

@@ -7,11 +7,11 @@ class Product(models.Model):
 
     PRODUCT_TYPES = [
         ('Canoe','Canoe'),
-        ('Kayal','Kayak'),
+        ('Kayak','Kayak'),
     ]
 
     CONSTRUCTION_TYPES =[
-        ('Plyethylene','Polyethylene'),
+        ('Polyethylene','Polyethylene'),
         ('Fibreglass','Fibreglass'),
         ('Composite','Composite'),
         ('Inflatable','Inflatable'),
@@ -75,7 +75,7 @@ class TrialBooking(models.Model):
                    "Please select a future date."
                )
            
-           def _str_(self):
+           def __str_(self):
                return f"{self.customer_name} - {self.product}"
 
 
@@ -138,7 +138,7 @@ class Order(models.Model):
 #order item model
 class OrderItem(models.Model):
 
-    Order = models.ForeignKey(
+    order = models.ForeignKey(
         Order,
         on_delete=models.CASCADE,
         related_name='items'
@@ -152,7 +152,7 @@ class OrderItem(models.Model):
 
     product_name = models.CharField(max_length=200)
 
-    quality = models.PositiveIntegerField(default=1)
+    quantity = models.PositiveIntegerField(default=1)
 
     price = models.DecimalField(
         max_digits=10,
