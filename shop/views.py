@@ -1,10 +1,13 @@
-from django.shortcuts import render
+
 from .models import Product, Order, OrderItem
 from django.shortcuts import render,redirect, get_object_or_404
 from django.contrib import messages
 from django.db import transaction
 from decimal import Decimal
+from django.contrib.auth import login
+from django.contrib.auth.forms import UserCreationForm
 
+from django.contrib import messages
 
 def home(request):
     products = Product.objects.filter(
@@ -266,5 +269,19 @@ def my_orders(request):
           'email' : email
      })
 
+def register(request):
+     form = UserCreationForm()
 
+     if request.method == 'POST':
+          form = UserCreationForm(request.POST)
+
+          if form.is_valid():
+               user = form.save()
+               login(request, user)
+               messages.success(request, 'Your account was created successfully!')
+               return redirect('home')
+          else:
+               form = UserCreationForm()
+
+     return render(request, 'shop/register.html', {'form': form})
           

@@ -1,6 +1,7 @@
 from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.contrib.auth.models import User
 
 #product model
 class Product(models.Model):
@@ -94,6 +95,14 @@ class Enquiry(models.Model):
 
 #order model
 class Order(models.Model):
+
+    user = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE,
+        related_name='orders',
+        null=True,
+        blank=True
+    )
 
     ORDER_STATUS =[
         ('Pending','Pending'),

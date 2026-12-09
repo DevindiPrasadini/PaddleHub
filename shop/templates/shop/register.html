@@ -1,0 +1,25 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Register | PaddleHub{% endblock %}
+
+{% block content %}
+
+<section class="shop-section">
+    <h1>Create Your Account</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn">
+            Register
+        </button>
+    </form>
+
+    <p>Already have an account?
+        <a href="{% url 'login' %}">Login here</a>
+    </p>
+</section>
+
+{% endblock %}
