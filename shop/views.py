@@ -1,6 +1,9 @@
 from django.shortcuts import render
-from .models import Product
+from .models import Product, Order, OrderItem
 from django.shortcuts import render,redirect, get_object_or_404
+from django.contrib import messages
+from django.db import transaction
+from decimal import Decimal
 
 
 def home(request):
@@ -147,3 +150,121 @@ def update_cart(request, product_id):
           request.session['cart'] = cart
      
      return redirect('cart')
+
+def checkout(request):
+     cart_data = request.session.get('cart', {})
+
+     if not cart_data:
+          messages.error(request, "Your shopping cart is empty.")
+          return redirect('cart')
+
+     cart_items = []
+     total = Decimal('0.00')
+
+     #prepare cart details
+     for product_id, quantity in cart_data.items():
+          product = get_object_or_404(Product, id=product_id)
+
+          subtotal = product.price * quantity
+          total += subtotal
+
+          cart_items.append({
+               'product' : product,
+               'quantity' : quantity,
+               'subtotal' : subtotal
+          })
+
+     if request.method == 'POST':
+
+               customer_name = request.POST.get('customer_name', '').strip()
+               email = request.POST.get('email','').strip()
+               phone = request.POST.get('phone','').strip()
+               delivery_address = request.POST.get('delivery_address','').strip()
+
+               if not all([customer_name, email,phone,delivery_address]):
+                    messages.error(request, "Please complete all delivery details.")
+
+                    return render(request, 'shop/checkout.html',{
+                         'cart_items' : cart_items,
+                         'total' : total
+                    })
+               try:
+                    with transaction.atomic():
+
+                         locked_products = []
+
+                         #check stock before creating the order
+                         for product_id, quantity in cart_data.items():
+                              product = Product.objects.select_for_update().get(
+                                   id=product_id
+                              )
+
+                              if quantity <= 0 or quantity > product.stock_quantity:
+                                   messages.error(request, f"Insufficient stock for {product.make} {product.model}.")
+
+                                   return redirect('cart')
+
+                              locked_products.append((product, quantity))
+
+                         #create the order
+                         order = Order.objects.create(
+                                   customer_name=customer_name,
+                                   email=email,
+                                   phone=phone,
+                                   delivery_address=delivery_address,
+                                   payment_method='COD',
+                                   total_price=total
+                              )
+
+                         #create order items and update stock
+                         for product, quantity in locked_products:
+                                   OrderItem.objects.create(
+                                        order=order,
+                                        product=product,
+                                        product_name=str(product),
+                                        quantity=quantity,
+                                        price=product.price
+                                   )
+                                    #reduce product stock
+                                   product.stock_quantity -=quantity
+
+                                   if product.stock_quantity == 0:
+                                        product.is_available = False
+
+                                   product.save()
+
+                     #clear cart after successful order
+                    request.session['cart'] = {}
+
+                    return render(request, 'shop/order_success.html', {
+                                 'order' : order
+                    })
+
+               except Product.DoesNotExist:
+                    messages.error(request, "Aproduct in your cart is no longer available.")
+
+                    return redirect('cart')
+
+     return render(request, 'shop/checkout.html', {
+                    'cart_items' : cart_items,
+                    'total' : total
+               })
+
+def my_orders(request):
+     email = request.GET.get('email', '').strip()
+
+     orders = []
+
+     if email:
+          orders = Order.objects.filter(
+               email__iexact=email
+          ).order_by('-created_at')
+
+     return render(request, 'shop/my_orders.html', {
+          'orders' : orders,
+          'searched' : bool(email),
+          'email' : email
+     })
+
+
+          

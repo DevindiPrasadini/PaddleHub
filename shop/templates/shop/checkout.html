@@ -1,0 +1,48 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Checkout | PaddleHub{% endblock %}
+
+{% block content %}
+
+<section class="shop-section">
+    <h1>Checkout</h1>
+
+    <h2>Order Summary</h2>
+
+    {% for item in cart_items %}
+
+    <div class="cart-item">
+        <div class="cart-item-info">
+            <h3>{{ item.product.make }} {{ item.product.model }}</h3>
+            <p>Quantity: {{ item.quantity }}</p>
+            <p>Subtotal: Rs.{{ item.subtotal }}</p>
+        </div>
+
+    </div>
+    {% endfor %}
+    <h2>Total: Rs. {{ total }}</h2>
+
+    <h2>Delivery Details</h2>
+
+    <form method="POST" action="{% url 'checkout' %}">
+        {% csrf_token %}
+
+        <label>Full Name</label>
+        <input type="text" name="customer_name" required>
+
+        <label>Email</label>
+        <input type="email" name="email" required>
+
+        <label>Phone Number</label>
+        <input type="tel" name="phone" required>
+
+        <label>Delivery Address</label>
+        <textarea name="delivery_address" required></textarea>
+
+        <button type="submit" class="btn">
+            Place Order
+        </button>
+    </form>
+</section>
+
+{% endblock %}

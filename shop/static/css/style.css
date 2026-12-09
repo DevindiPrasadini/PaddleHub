@@ -372,3 +372,25 @@ footer {
 .quntity-btn:hover {
     background:#176b62 ;
 }
+
+.order-success {
+    max-width: 750px;
+    margin: 50px auto;
+    text-align: center;
+}
+.order-details {
+    background: white;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius:  12px;
+    box-shadow: 0 3x 12px rgba(0,0,0,0.08);
+    text-align: left;
+}
+.order-details h2 {
+    color: #103b3b;
+    margin-bottom: 20px;
+}
+
+.order-details p {
+    margin-bottom: 12px;
+}
