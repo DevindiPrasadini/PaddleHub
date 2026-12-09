@@ -6,7 +6,7 @@ from django.db import transaction
 from decimal import Decimal
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
-
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
 def home(request):
@@ -74,6 +74,7 @@ def product_detail(request, product_id):
         'product':product
     })
 
+@login_required
 def add_to_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id)
 
@@ -95,6 +96,7 @@ def add_to_cart(request, product_id):
 
     return redirect('cart')
 
+@login_required
 def cart(request):
         cart_data = request.session.get('cart', {})
 
@@ -120,6 +122,7 @@ def cart(request):
 
         return render(request, 'shop/cart.html', context)
 
+@login_required
 def remove_from_cart(request, product_id):
      cart = request.session.get('cart', {})
 
@@ -132,6 +135,7 @@ def remove_from_cart(request, product_id):
 
      return redirect('cart')
 
+@login_required
 def update_cart(request, product_id):
      if request.method == 'POST':
           cart = request.session.get('cart', {})
@@ -154,6 +158,7 @@ def update_cart(request, product_id):
      
      return redirect('cart')
 
+@login_required
 def checkout(request):
      cart_data = request.session.get('cart', {})
 
@@ -211,6 +216,7 @@ def checkout(request):
 
                          #create the order
                          order = Order.objects.create(
+                                   user=request.user,
                                    customer_name=customer_name,
                                    email=email,
                                    phone=phone,
@@ -253,21 +259,15 @@ def checkout(request):
                     'total' : total
                })
 
+@login_required
 def my_orders(request):
-     email = request.GET.get('email', '').strip()
+    orders = Order.objects.filter(
+         user=request.user
+    ).order_by('-created_at')
 
-     orders = []
-
-     if email:
-          orders = Order.objects.filter(
-               email__iexact=email
-          ).order_by('-created_at')
-
-     return render(request, 'shop/my_orders.html', {
-          'orders' : orders,
-          'searched' : bool(email),
-          'email' : email
-     })
+    return render(request, 'shop/my_orders.html', {
+         'orders' : orders
+    })
 
 def register(request):
      form = UserCreationForm()
