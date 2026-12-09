@@ -3,7 +3,7 @@ from .models import Product,TrialBooking,Enquiry,Order,OrderItem
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('make', 'model', 'product_type', 'price','construction_type','stock_quantity','is_available')
+    list_display = ('make', 'model', 'product_type', 'price','stock_quantity','is_available')
     list_filter = ('product_type', 'construction_type', 'is_available')
     search_fields = ('make','model')
     ordering = ('price',)

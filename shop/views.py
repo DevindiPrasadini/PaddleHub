@@ -7,7 +7,15 @@ from decimal import Decimal
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
-from django.contrib import messages
+
+from .forms import EnquiryForm
+import random
+import io
+import secrets
+import string
+
+from PIL import Image, ImageDraw, ImageFont
+from django.http import HttpResponse, JsonResponse
 
 def home(request):
     products = Product.objects.filter(
@@ -284,4 +292,124 @@ def register(request):
                form = UserCreationForm()
 
      return render(request, 'shop/register.html', {'form': form})
-          
+
+
+     
+
+CAPTCHA_CHARS = ''.join(
+    c for c in string.ascii_uppercase + string.digits if c not in 'O0I1'
+)
+
+
+def new_captcha(request):
+    """Generate a fresh 6-character CAPTCHA code and store it in the session."""
+    request.session['captcha_code'] = ''.join(
+        secrets.choice(CAPTCHA_CHARS) for _ in range(6)
+    )
+
+
+def captcha_image(request):
+    code = request.session.get('captcha_code')
+
+    if not code:
+        return HttpResponse(status=404)
+
+    width, height = 260, 90
+
+    image = Image.new('RGB', (width, height), '#eeeeee')
+    draw = ImageDraw.Draw(image)
+    try:
+        font = ImageFont.truetype('arial.ttf', 42)
+    except OSError:
+        font = ImageFont.load_default()
+
+    # noise lines
+    for _ in range(7):
+        x1 = secrets.randbelow(width)
+        y1 = secrets.randbelow(height)
+        x2 = secrets.randbelow(width)
+        y2 = secrets.randbelow(height)
+        draw.line((x1, y1, x2, y2), fill='#999999', width=2)
+
+    # characters
+    for index, character in enumerate(code):
+        x = 15 + index * 39
+        y = secrets.randbelow(15) + 15
+        draw.text((x, y), character, font=font, fill='#263b55')
+
+    # noise dots
+    for _ in range(80):
+        x = secrets.randbelow(width)
+        y = secrets.randbelow(height)
+        draw.point((x, y), fill='#777777')
+
+    image_buffer = io.BytesIO()
+    image.save(image_buffer, format='PNG')
+
+    response = HttpResponse(
+        image_buffer.getvalue(),
+        content_type='image/png'
+    )
+    response['Content-Disposition'] = 'inline'
+    response['Cache-Control'] = 'no-store, no-cache, must-revalidate'
+
+    return response
+
+
+def enquiry(request):
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
+    if request.method == 'POST':
+        form = EnquiryForm(request.POST)
+
+        captcha_answer = request.POST.get('captcha_answer', '').strip().upper()
+        correct_answer = request.session.get('captcha_code', '')
+
+        if not correct_answer or captcha_answer != correct_answer:
+            new_captcha(request)
+            message_text = 'Incorrect CAPTCHA. Please try again.'
+
+            if is_ajax:
+                return JsonResponse({
+                    'success': False,
+                    'message': message_text,
+                    'refresh_captcha': True
+                }, status=400)
+
+            messages.error(request, message_text)
+
+        elif form.is_valid():
+            form.save()
+            new_captcha(request)
+
+            if is_ajax:
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Your enquiry has been submitted successfully!',
+                    'refresh_captcha': True
+                })
+
+            messages.success(request, 'Your enquiry has been submitted successfully!')
+            return redirect('enquiry')
+
+        else:
+            new_captcha(request)
+            message_text = 'Please check your enquiry details and try again.'
+
+            if is_ajax:
+                return JsonResponse({
+                    'success': False,
+                    'message': message_text,
+                    'errors': form.errors.get_json_data(),
+                    'refresh_captcha': True
+                }, status=400)
+
+            messages.error(request, message_text)
+
+    else:
+        form = EnquiryForm()
+        new_captcha(request)
+
+    return render(request, 'shop/enquiry.html', {
+        'form': form
+    })

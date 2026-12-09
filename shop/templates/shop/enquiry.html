@@ -1,0 +1,118 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Contact Us | PaddleHub{% endblock %}
+
+{% block content %}
+
+<section class="shop-section">
+
+    <h1>Contact PaddleHub</h1>
+
+    <p>Have a question? Send us an enquiry.</p>
+
+    {% if messages %}
+    {% for message in messages %}
+    <p>{{ message }}</p>
+    {% endfor %}
+    {% endif %}
+
+    <form method="POST" id="enquiry-form">
+        {% csrf_token %}
+        <div id="form-message" role="alert"></div>
+        {{ form.as_p }}
+
+        <div class="captcha-section">
+            <h3>Security Verification</h3>
+
+            <p>Please enter the six characters shown below.</p>
+
+            <img
+                id="captcha-image"
+                src="{% url 'captcha_image' %}"
+                alt="CAPTCHA verification code"
+                width="260"
+                height="90">
+            <br><br>
+
+            <label for="captcha_answer">
+                Enter CAPTCHA:
+            </label>
+
+            <input
+                type="text"
+                name="captcha_answer"
+                id="captcha_answer"
+                maxlength="6"
+                required
+                autocomplete="off"
+                placeholder="Enter six characters">
+        </div>
+        <br>
+
+        <button type="submit" class="btn">
+            Submit Enquiry
+        </button>
+    </form>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const form = document.getElementById('enquiry-form');
+    if (!form) return;
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    const messageBox = document.getElementById('form-message');
+    const captchaImage = document.getElementById('captcha-image');
+    const captchaInput = document.getElementById('captcha_answer');
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        // stop double submits
+        submitButton.disabled = true;
+
+        try {
+            const response = await fetch(form.action || window.location.href, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+
+            const data = await response.json();
+
+            // main message + any field errors returned by Django
+            let text = data.message;
+            if (data.errors) {
+                const details = Object.entries(data.errors).map(
+                    ([field, errs]) => field + ': ' + errs.map(e => e.message).join(' ')
+                );
+                text += ' ' + details.join(' | ');
+            }
+
+            messageBox.textContent = text;
+            messageBox.style.color = data.success ? 'green' : 'red';
+
+            if (data.success) {
+                form.reset();
+            }
+
+            // always clear the CAPTCHA box (the old code is no longer valid)
+            captchaInput.value = '';
+
+            if (data.refresh_captcha) {
+                captchaImage.src = "{% url 'captcha_image' %}?t=" + Date.now();
+            }
+
+        } catch (error) {
+            console.error('Enquiry submission error:', error);
+            messageBox.textContent = 'Something went wrong. Please try again.';
+            messageBox.style.color = 'red';
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+});
+</script>
+
+{% endblock %}
