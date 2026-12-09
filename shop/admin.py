@@ -17,12 +17,31 @@ class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
 
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ('id','customer_name','total_price','status','payment_method','created_at')
-    list_filter = ('status','payment_method')
-    search_fields = ('customer_name','email')
+
+    list_display = (
+        'id',
+        'customer_name',
+        'email',
+        'total_price',
+        'status',
+        'payment_method',
+        'created_at'
+    )
+
+    list_filter = ('status', 'payment_method', 'created_at')
+
+    search_fields = ('customer_name', 'email', 'phone')
+
+    list_editable = ('status',)
+
+    readonly_fields = ('created_at',)
+
     inlines = [OrderItemInline]
+
+    ordering = ('-created_at',)
 
 
 

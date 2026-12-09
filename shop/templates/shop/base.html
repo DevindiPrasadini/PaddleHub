@@ -24,6 +24,7 @@
 
                     <a href="{% url 'cart' %}">Cart</a>
                     <a href="{% url 'my_orders' %}">My Orders</a>
+                    <a href="{% url 'trial_booking' %}">Book a Trial</a>
 
                     <form method="POST" action="{% url 'logout' %}">
                         {% csrf_token %}

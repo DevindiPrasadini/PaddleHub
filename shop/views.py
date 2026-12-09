@@ -280,6 +280,18 @@ def my_orders(request):
          'orders' : orders
     })
 
+@login_required
+def order_detail(request, order_id):
+    order = get_object_or_404(
+        Order,
+        id=order_id,
+        user=request.user
+    )
+
+    return render(request, 'shop/order_detail.html', {
+        'order': order
+    })
+
 def register(request):
      form = UserCreationForm()
 
@@ -455,9 +467,7 @@ def enquiry(request):
         'form': form
     })
 
-
-def trial_booking(request):
-
+def trial_booking(request, product_id=None):
     if request.method == 'POST':
         form = TrialBookingForm(request.POST)
 
@@ -480,12 +490,17 @@ def trial_booking(request):
                     form.add_error('booking_date', message)
 
     else:
-        form = TrialBookingForm()
+        if product_id:
+            product = get_object_or_404(
+                Product,
+                id=product_id,
+                is_available=True
+            )
+            form = TrialBookingForm(initial={'product': product})
+        else:
+            form = TrialBookingForm()
 
-    return render(request, 'shop/trial_booking.html', {
-        'form': form
-    })
-
-
+    return render(request, 'shop/trial_booking.html', {'form': form})
+    
 def trial_booking_success(request):
     return render(request, 'shop/trial_booking_success.html')

@@ -18,5 +18,8 @@ urlpatterns = [
     path('enquiry/', views.enquiry, name='enquiry'),
     path('captcha-image/', views.captcha_image, name='captcha_image'),
     path('trial-booking/', views.trial_booking, name='trial_booking'),
+    path('trial-booking/<int:product_id>/', views.trial_booking, name='trial_booking_product'),
     path('trial-booking/success/', views.trial_booking_success, name='trial_booking_success'),
+    path('my-orders/', views.my_orders, name='my_orders'),
+    path('my-orders/<int:order_id>/', views.order_detail, name='order_detail'),
 ]

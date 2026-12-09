@@ -1,5 +1,7 @@
+
 from django import forms
 from .models import Enquiry, TrialBooking
+
 
 class EnquiryForm(forms.ModelForm):
 
@@ -8,23 +10,24 @@ class EnquiryForm(forms.ModelForm):
         fields = ['name', 'email', 'subject', 'message']
 
         widgets = {
-            'name' : forms.TextInput(attrs={
-                'placeholder' : 'Your full name'
+            'name': forms.TextInput(attrs={
+                'placeholder': 'Your full name'
             }),
-            'email' : forms.EmailInput(attrs={
-                'placeholder' : 'Your email address'
+            'email': forms.EmailInput(attrs={
+                'placeholder': 'Your email address'
             }),
-             'subject': forms.TextInput(attrs={
+            'subject': forms.TextInput(attrs={
                 'placeholder': 'Enquiry subject'
             }),
-            'message' : forms.Textarea(attrs={
-                'placeholder' : 'Write your enquiry here...',
-                'rows' : 5
+            'message': forms.Textarea(attrs={
+                'placeholder': 'Write your enquiry here...',
+                'rows': 5
             }),
         }
-from .models import Enquiry, TrialBooking
+
 
 class TrialBookingForm(forms.ModelForm):
+
     class Meta:
         model = TrialBooking
         fields = [
@@ -36,6 +39,7 @@ class TrialBookingForm(forms.ModelForm):
             'participants',
             'message'
         ]
+
         widgets = {
             'customer_name': forms.TextInput(attrs={'placeholder': 'Your full name'}),
             'email': forms.EmailInput(attrs={'placeholder': 'Your email address'}),
@@ -47,3 +51,13 @@ class TrialBookingForm(forms.ModelForm):
                 'rows': 4
             }),
         }
+
+    def clean_participants(self):
+        participants = self.cleaned_data.get('participants')
+
+        if participants is None or participants < 1 or participants > 10:
+            raise forms.ValidationError(
+                "The number of participants must be between 1 and 10."
+            )
+
+        return participants

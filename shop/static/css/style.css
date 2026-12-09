@@ -394,3 +394,49 @@ footer {
 .order-details p {
     margin-bottom: 12px;
 }
+
+/* Order Tracking */
+
+.order-tracking {
+    margin: 30px 0;
+}
+
+.tracking-steps {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.tracking-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+}
+
+.tracking-step span {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #ddd;
+    color: #333;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+}
+
+.tracking-step.active span {
+    background: #198754;
+    color: white;
+}
+
+.tracking-step p {
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+.status-cancelled {
+    color: #dc3545;
+    font-weight: bold;
+}

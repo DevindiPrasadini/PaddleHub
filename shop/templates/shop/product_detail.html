@@ -1,3 +1,4 @@
+
 {% extends 'shop/base.html' %}
 
 {% block title %}{{ product.make }} {{ product.model }} | PaddleHub{% endblock %}
@@ -5,18 +6,24 @@
 {% block content %}
 
 <section class="shop-section">
+
     <div class="product-detail">
 
         {% if product.image %}
-        <img src="{{ product.image.url }}" alt="{{ product.make }} {{ product.model }}">
+            <img
+                src="{{ product.image.url }}"
+                alt="{{ product.make }} {{ product.model }}"
+            >
         {% else %}
-        <div class="no-image">No Image Available</div>
+            <div class="no-image">No Image Available</div>
         {% endif %}
 
         <div class="product-detail-info">
+
             <h1>{{ product.make }} {{ product.model }}</h1>
 
             <p>{{ product.product_type }}</p>
+
             <p>Construction: {{ product.construction_type }}</p>
 
             <h2 class="price">Rs. {{ product.price }}</h2>
@@ -26,17 +33,32 @@
             <p>Available stock: {{ product.stock_quantity }}</p>
 
             {% if product.stock_quantity > 0 %}
-            <form method="POST" action="{% url 'add_to_cart' product.id %}">
-                {% csrf_token %}
-                <button type="submit" class="btn">Add to cart</button>
-            </form>
+
+                <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn">
+                        Add to Cart
+                    </button>
+                </form>
+
             {% else %}
-            <p>Out of stock</p>
+
+                <p>Out of stock</p>
+
             {% endif %}
 
-            <a href="{% url 'product_list' %}" class="btn">Back to Shop</a>
+            <a href="{% url 'trial_booking_product' product.id %}" class="btn">
+                Book a Trial for This Product
+            </a>
+
+            <a href="{% url 'product_list' %}" class="btn">
+                Back to Shop
+            </a>
+
         </div>
+
     </div>
+
 </section>
 
 {% endblock %}

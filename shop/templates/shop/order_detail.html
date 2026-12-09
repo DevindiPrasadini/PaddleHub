@@ -1,0 +1,113 @@
+ 
+{% extends 'shop/base.html' %}
+
+{% block title %}Order Details | PaddleHub{% endblock %}
+
+{% block content %}
+
+<section class="shop-section">
+
+    <h1>Order Details</h1>
+
+    <div class="order-card">
+
+        <h2>Order #{{ order.id }}</h2>
+
+        <p><strong>Order Date:</strong>
+            {{ order.created_at|date:"d M Y, h:i A" }}
+        </p>
+
+       <h3>Order Tracking</h3>
+
+<div class="order-tracking">
+
+    {% if order.status == 'Cancelled' %}
+
+        <p class="status-cancelled">
+            Your order has been cancelled.
+        </p>
+
+    {% else %}
+
+        <div class="tracking-steps">
+
+            <div class="tracking-step {% if order.status == 'Pending' or order.status == 'Confirmed' or order.status == 'Dispatched' or order.status == 'Completed' %}active{% endif %}">
+                <span>1</span>
+                <p>Pending</p>
+            </div>
+
+            <div class="tracking-step {% if order.status == 'Confirmed' or order.status == 'Dispatched' or order.status == 'Completed' %}active{% endif %}">
+                <span>2</span>
+                <p>Confirmed</p>
+            </div>
+
+            <div class="tracking-step {% if order.status == 'Dispatched' or order.status == 'Completed' %}active{% endif %}">
+                <span>3</span>
+                <p>Dispatched</p>
+            </div>
+
+            <div class="tracking-step {% if order.status == 'Completed' %}active{% endif %}">
+                <span>4</span>
+                <p>Completed</p>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<p><strong>Current Status:</strong> {{ order.status }}</p>
+
+        <p><strong>Payment Method:</strong>
+            {{ order.get_payment_method_display }}
+        </p>
+
+        <hr>
+
+        <h3>Customer Information</h3>
+
+        <p><strong>Name:</strong> {{ order.customer_name }}</p>
+
+        <p><strong>Email:</strong> {{ order.email }}</p>
+
+        <p><strong>Phone:</strong> {{ order.phone }}</p>
+
+        <p><strong>Delivery Address:</strong></p>
+        <p>{{ order.delivery_address|linebreaksbr }}</p>
+
+        <hr>
+
+        <h3>Ordered Products</h3>
+
+        {% for item in order.items.all %}
+
+            <div class="order-item">
+
+                <p><strong>{{ item.product_name }}</strong></p>
+
+                <p>Quantity: {{ item.quantity }}</p>
+
+                <p>Unit Price: Rs. {{ item.price }}</p>
+
+                <p>Subtotal: Rs. {{ item.price|floatformat:2 }} x {{ item.quantity }}</p>
+
+            </div>
+
+            <hr>
+
+        {% endfor %}
+
+        <h3>Total: Rs. {{ order.total_price }}</h3>
+
+    </div>
+
+    <br>
+
+    <a href="{% url 'my_orders' %}" class="btn">
+        Back to My Orders
+    </a>
+
+</section>
+
+{% endblock %}
