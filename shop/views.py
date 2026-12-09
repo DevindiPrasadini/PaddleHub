@@ -17,6 +17,8 @@ import string
 from PIL import Image, ImageDraw, ImageFont
 from django.http import HttpResponse, JsonResponse
 
+from django.core.mail import send_mail
+
 def home(request):
     products = Product.objects.filter(
         is_available=True,
@@ -356,17 +358,26 @@ def captcha_image(request):
     return response
 
 
+
 def enquiry(request):
-    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+    is_ajax = (
+        request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+    )
 
     if request.method == 'POST':
         form = EnquiryForm(request.POST)
 
-        captcha_answer = request.POST.get('captcha_answer', '').strip().upper()
+        captcha_answer = request.POST.get(
+            'captcha_answer', ''
+        ).strip().upper()
+
         correct_answer = request.session.get('captcha_code', '')
 
+        # Validate CAPTCHA
         if not correct_answer or captcha_answer != correct_answer:
+
             new_captcha(request)
+
             message_text = 'Incorrect CAPTCHA. Please try again.'
 
             if is_ajax:
@@ -378,8 +389,29 @@ def enquiry(request):
 
             messages.error(request, message_text)
 
+        # Validate form and save enquiry
         elif form.is_valid():
-            form.save()
+
+            enquiry_record = form.save()
+
+            # Send email notification
+            send_mail(
+                subject=f'New PaddleHub Enquiry: {enquiry_record.subject}',
+
+                message=(
+                    f'Name: {enquiry_record.name}\n'
+                    f'Email: {enquiry_record.email}\n'
+                    f'Subject: {enquiry_record.subject}\n\n'
+                    f'Message:\n{enquiry_record.message}'
+                ),
+
+                from_email=None,
+
+                recipient_list=['paddlehub@example.com'],
+
+                fail_silently=False,
+            )
+
             new_captcha(request)
 
             if is_ajax:
@@ -389,12 +421,20 @@ def enquiry(request):
                     'refresh_captcha': True
                 })
 
-            messages.success(request, 'Your enquiry has been submitted successfully!')
+            messages.success(
+                request,
+                'Your enquiry has been submitted successfully!'
+            )
+
             return redirect('enquiry')
 
+        # Invalid form
         else:
             new_captcha(request)
-            message_text = 'Please check your enquiry details and try again.'
+
+            message_text = (
+                'Please check your enquiry details and try again.'
+            )
 
             if is_ajax:
                 return JsonResponse({

@@ -125,6 +125,7 @@ STATIC_URL = 'static/'
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+         'FROM_EMAIL': 'paddlehub@example.com',
     },
 }
 
@@ -134,3 +135,4 @@ MEDIA_ROOT = BASE_DIR / 'media'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL ='home'
 LOGOUT_REDIRECT_URL = 'home'
+
