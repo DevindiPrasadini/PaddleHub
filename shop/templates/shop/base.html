@@ -1,66 +1,335 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>{% block title %}PaddleHub{% endblock %}</title>
-        <link rel="stylesheet" href="{% static 'css/style.css' %}">
-        
-    </head>
-    <body>
-        <header class="site-header">
-            <nav class="navbar">
-                <a href="/" class="logo">PaddleHub</a>
 
-                <div class="nav-links">
-                    <a href="/">Home</a>
-                    <a href="{% url 'product_list' %}">Shop</a>
-                    <a href="#">About</a>
-                    <a href="#">Contact</a>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-                    {% if user.is_authenticated %}
-                    <span>Welcome, {{ user.username }}</span>
+    <title>
+        {% block title %}PaddleHub | Explore Beyond the Shore{% endblock %}
+    </title>
 
-                    <a href="{% url 'cart' %}">Cart</a>
-                    <a href="{% url 'my_orders' %}">My Orders</a>
-                    <a href="{% url 'trial_booking' %}">Book a Trial</a>
+   <link rel="stylesheet" href="{% static 'css/base.css' %}">
+   <link rel="stylesheet" href="{% static 'css/home.css' %}">
+   <link rel="stylesheet" href="{% static 'css/cart.css' %}">
+   <link rel="stylesheet" href="{% static 'css/shop.css' %}">
+   <link rel="stylesheet" href="{% static 'css/checkout.css' %}">
+   <link rel="stylesheet" href="{% static 'css/contact.css' %}">
+   <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+   <link rel="stylesheet" href="{% static 'css/orders.css' %}">
+   <link rel="stylesheet" href="{% static 'css/order_details.css' %}">
+   <link rel="stylesheet" href="{% static 'css/order_success.css' %}">
+   <link rel="stylesheet" href="{% static 'css/product_detail.css' %}">
+   <link rel="stylesheet" href="{% static 'css/booking_success.css' %}">
+   <link rel="stylesheet" href="{% static 'css/trial_booking.css' %}">
 
-                    <form method="POST" action="{% url 'logout' %}">
-                        {% csrf_token %}
-                        <button type="submit">Logout</button>
-                    </form>
+    {% block extra_css %}{% endblock %}
+</head>
 
-                    {% else %}
+<body>
 
-                    <a href="{% url 'login' %}">Login</a>
-                    <a href="{% url 'register' %}">Register</a>
+    <!-- ==============================
+         NAVIGATION BAR
+    =============================== -->
 
-                    {% endif %}
+    <header class="site-header">
 
-                    <a href="{% url 'admin:index' %}">Admin</a>
-                </div>
-            </nav>
-        </header>
+        <nav class="navbar">
 
-        <main>
-            {% block content %}{% endblock %}
-           
-        </main>
+            <!-- Brand Logo -->
 
-        <footer>
-            <p>&copy; 2026 PaddleHub. Explore Beyond the Shore.</p>
-        </footer>
-        <script>
-            const header = document.querySelector('.site-header');
+            <a href="{% url 'home' %}" class="logo">
 
-            window.addEventListener('scroll', function () {
-                if (window.scrollY > 50) {
-                    header.classList.add('scrolled');
-                }else {
-                    header.classList.remove('scrolled');
-                }
+                <span class="logo-icon">P</span>
+
+                <span class="logo-text">
+                    PaddleHub
+                    <small>EXPLORE BEYOND THE SHORE</small>
+                </span>
+
+            </a>
+
+
+            <!-- Navigation Links -->
+
+            <div class="nav-links">
+
+                <a href="{% url 'home' %}" class="nav-link">
+                    Home
+                </a>
+
+                <a href="{% url 'product_list' %}" class="nav-link">
+                    Shop
+                </a>
+
+                <a href="{% url 'enquiry' %}" class="nav-link">
+                    Contact
+                </a>
+
+
+                {% if user.is_authenticated %}
+
+                    <!-- Profile Dropdown -->
+
+                    
+<div class="profile-menu">
+
+    <button
+        type="button"
+        class="profile-trigger"
+        aria-expanded="false"
+        aria-haspopup="true">
+
+        <span class="profile-avatar">
+            <i></i>
+        </span>
+
+        <span class="profile-trigger-name">
+            Welcome, {{ user.username }}
+        </span>
+
+        <span class="profile-arrow"></span>
+
+    </button>
+
+    <div class="profile-dropdown">
+
+        <div class="profile-card-header">
+
+            <div class="profile-large-avatar">
+                {{ user.username|first|upper }}
+            </div>
+
+            <div class="profile-user-info">
+                <strong>{{ user.username }}</strong>
+                <small>PaddleHub Member</small>
+            </div>
+
+        </div>
+
+        <div class="profile-menu-items">
+
+            <a href="{% url 'cart' %}" class="profile-item">
+                <span class="profile-item-icon">
+                    <i class="icon-cart">🛒</i>
+                </span>
+                <span>Shopping Cart</span>
+                <span class="profile-chevron">›</span>
+            </a>
+
+            <a href="{% url 'my_orders' %}" class="profile-item">
+                <span class="profile-item-icon">
+                    <i class="icon-orders">📦</i>
+                </span>
+                <span>My Orders</span>
+                <span class="profile-chevron">›</span>
+            </a>
+
+            <a href="{% url 'trial_booking' %}" class="profile-item">
+                <span class="profile-item-icon">
+                    <i class="icon-booking">🛶</i>
+                </span>
+                <span>Trial Bookings</span>
+                <span class="profile-chevron">›</span>
+            </a>
+
+            {% if user.is_staff %}
+                <a href="{% url 'admin:index' %}" class="profile-item">
+                    <span class="profile-item-icon">
+                        ⚙️
+                    </span>
+                    <span>Admin Dashboard</span>
+                    <span class="profile-chevron">›</span>
+                </a>
+            {% endif %}
+
+        </div>
+
+        <div class="profile-dropdown-footer">
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+
+                <button type="submit" class="profile-signout">
+                    <span>↪</span>
+                    Sign Out
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+              {% else %}
+
+    <a href="{% url 'login' %}" class="nav-link nav-login">
+        Login
+    </a>
+
+    <a href="{% url 'register' %}" class="nav-register">
+        Get Started
+    </a>
+
+{% endif %}
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+    <!-- ==============================
+         MAIN CONTENT
+    =============================== -->
+
+    <main>
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+
+    <!-- ==============================
+         FOOTER
+    =============================== -->
+
+    <footer class="site-footer">
+
+        <div class="footer-content">
+
+            <div class="footer-brand">
+
+                <h2>
+                    PaddleHub<span>.</span>
+                </h2>
+
+                <p>
+                    Explore beyond the shore.
+                    Find your next adventure.
+                </p>
+
+            </div>
+
+
+            <div class="footer-bottom">
+
+                <p>
+                    &copy; 2026 PaddleHub. All rights reserved.
+                </p>
+
+                <p>
+                    Made for those who love the water.
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- ==============================
+         JAVASCRIPT
+    =============================== -->
+
+    <script>
+
+        // Sticky header scroll effect
+
+        const header = document.querySelector('.site-header');
+
+        window.addEventListener('scroll', function () {
+
+            if (window.scrollY > 30) {
+
+                header.classList.add('scrolled');
+
+            } else {
+
+                header.classList.remove('scrolled');
+
+            }
+
+        });
+
+
+        // Profile dropdown
+
+        const profileMenu = document.querySelector('.profile-menu');
+
+        const profileTrigger = document.querySelector('.profile-trigger');
+
+
+        if (profileMenu && profileTrigger) {
+
+            // Open and close dropdown
+
+            profileTrigger.addEventListener('click', function (event) {
+
+                event.stopPropagation();
+
+                const isOpen = profileMenu.classList.toggle('open');
+
+                profileTrigger.setAttribute(
+                    'aria-expanded',
+                    isOpen
+                );
+
             });
-        </script>
-    </body>
+
+
+            // Close when clicking outside
+
+            document.addEventListener('click', function (event) {
+
+                if (!profileMenu.contains(event.target)) {
+
+                    profileMenu.classList.remove('open');
+
+                    profileTrigger.setAttribute(
+                        'aria-expanded',
+                        'false'
+                    );
+
+                }
+
+            });
+
+
+            // Close with Escape key
+
+            document.addEventListener('keydown', function (event) {
+
+                if (event.key === 'Escape') {
+
+                    profileMenu.classList.remove('open');
+
+                    profileTrigger.setAttribute(
+                        'aria-expanded',
+                        'false'
+                    );
+
+                    profileTrigger.focus();
+
+                }
+
+            });
+
+        }
+
+    </script>
+
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+
 </html>

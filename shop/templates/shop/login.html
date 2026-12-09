@@ -1,22 +1,37 @@
+
 {% extends 'shop/base.html' %}
 
 {% block title %}Login | PaddleHub{% endblock %}
 
 {% block content %}
 
-<section class="shop-section">
-    <h1>Customer Login</h1>
+<section class="auth-page">
 
-    <form method="POST">
-        {% csrf_token %}
+    <div class="auth-card">
 
-        {{ form.as_p }}
+        <div class="auth-heading">
+            <span class="section-eyebrow">WELCOME BACK</span>
+            <h1>Customer Login</h1>
+            <p>Sign in to continue your PaddleHub adventure.</p>
+        </div>
 
-        <button type="submit" class="btn">Login</button>
-    </form>
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
 
-    <p>Don't have an account?
-        <a href="{% url 'register' %}">Register here</a>
-    </p>
+            {{ form.as_p }}
+
+            <button type="submit" class="auth-submit-btn">
+                Login →
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account?
+            <a href="{% url 'register' %}">Register here</a>
+        </div>
+
+    </div>
+
 </section>
+
 {% endblock %}

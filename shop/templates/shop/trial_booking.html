@@ -5,87 +5,132 @@
 
 {% block content %}
 
-<section class="shop-section">
+<section class="trial-booking-page">
 
-    <h1>Book a Canoe or Kayak Trial</h1>
+    <!-- Page Heading -->
+    <div class="trial-booking-heading">
 
-    <p>
-        Experience your favourite canoe or kayak before making a purchase.
-        Trial sessions are available on Saturdays.
-    </p>
+        <span class="section-eyebrow">EXPERIENCE BEFORE YOU BUY</span>
 
+        <h1>Book Your Trial Session</h1>
+
+        <p>
+            Experience your favourite canoe or kayak before making a purchase.
+            Choose your preferred Saturday and reserve your trial.
+        </p>
+
+    </div>
+
+    <!-- Booking Information -->
+    <div class="trial-availability">
+        <div class="trial-availability-icon">✦</div>
+
+        <div>
+            <strong>Saturday Trial Sessions</strong>
+            <p>Trial sessions are currently available on Saturdays only.</p>
+        </div>
+    </div>
+
+    <!-- Messages -->
     {% if messages %}
         {% for message in messages %}
-            <p>{{ message }}</p>
+            <div class="trial-message">
+                {{ message }}
+            </div>
         {% endfor %}
     {% endif %}
 
-    <form method="POST">
-        {% csrf_token %}
+    <!-- Booking Form -->
+    <div class="trial-booking-card">
 
-        {{ form.non_field_errors }}
-
-        <div class="form-group">
-            <label for="{{ form.customer_name.id_for_label }}">
-                Full Name
-            </label>
-            {{ form.customer_name }}
-            {{ form.customer_name.errors }}
+        <div class="trial-form-heading">
+            <h2>Your Booking Details</h2>
+            <p>Please complete the information below to request a trial.</p>
         </div>
 
-        <div class="form-group">
-            <label for="{{ form.email.id_for_label }}">
-                Email Address
-            </label>
-            {{ form.email }}
-            {{ form.email.errors }}
-        </div>
+        <form method="POST" class="trial-booking-form">
 
-        <div class="form-group">
-            <label for="{{ form.phone.id_for_label }}">
-                Phone Number
-            </label>
-            {{ form.phone }}
-            {{ form.phone.errors }}
-        </div>
+            {% csrf_token %}
 
-        <div class="form-group">
-            <label for="{{ form.product.id_for_label }}">
-                Select Canoe or Kayak
-            </label>
-            {{ form.product }}
-            {{ form.product.errors }}
-        </div>
+            {{ form.non_field_errors }}
 
-        <div class="form-group">
-            <label for="{{ form.booking_date.id_for_label }}">
-                Preferred Trial Date (Saturday only)
-            </label>
-            {{ form.booking_date }}
-            {{ form.booking_date.errors }}
-        </div>
+            <div class="trial-form-grid">
 
-        <div class="form-group">
-            <label for="{{ form.participants.id_for_label }}">
-                Number of Participants
-            </label>
-            {{ form.participants }}
-            {{ form.participants.errors }}
-        </div>
+                <div class="form-group">
+                    <label for="{{ form.customer_name.id_for_label }}">
+                        Full Name
+                    </label>
+                    {{ form.customer_name }}
+                    {{ form.customer_name.errors }}
+                </div>
 
-        <div class="form-group">
-            <label for="{{ form.message.id_for_label }}">
-                Additional Message (Optional)
-            </label>
-            {{ form.message }}
-            {{ form.message.errors }}
-        </div>
+                <div class="form-group">
+                    <label for="{{ form.email.id_for_label }}">
+                        Email Address
+                    </label>
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </div>
 
-        <button type="submit" class="btn">
-            Submit Trial Booking
-        </button>
+                <div class="form-group">
+                    <label for="{{ form.phone.id_for_label }}">
+                        Phone Number
+                    </label>
+                    {{ form.phone }}
+                    {{ form.phone.errors }}
+                </div>
 
-    </form>
+                <div class="form-group">
+                    <label for="{{ form.product.id_for_label }}">
+                        Select Canoe or Kayak
+                    </label>
+                    {{ form.product }}
+                    {{ form.product.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.booking_date.id_for_label }}">
+                        Preferred Trial Date
+                    </label>
+                    {{ form.booking_date }}
+                    <small>Saturday sessions only.</small>
+                    {{ form.booking_date.errors }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.participants.id_for_label }}">
+                        Number of Participants
+                    </label>
+                    {{ form.participants }}
+                    {{ form.participants.errors }}
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="{{ form.message.id_for_label }}">
+                        Additional Message
+                        <span>(Optional)</span>
+                    </label>
+                    {{ form.message }}
+                    {{ form.message.errors }}
+                </div>
+
+            </div>
+
+            <div class="trial-form-footer">
+
+                <p>
+                    Your booking request will be reviewed by our team.
+                </p>
+
+                <button type="submit" class="trial-submit-btn">
+                    Submit Trial Booking →
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
 
 </section>
 

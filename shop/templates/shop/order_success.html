@@ -1,38 +1,177 @@
+
 {% extends 'shop/base.html' %}
 
 {% block title %}Order Successful | PaddleHub{% endblock %}
 
 {% block content %}
 
-<section class="shop-section order-success">
-    <h1>Thank You for Your Order!</h1>
+<section class="success-page">
 
-    <p>Your order has been placed successfully.</p>
+    <div class="success-card">
 
-    <div class="order-details">
-        <h2>Order Confirmation</h2>
+        <!-- Success Message -->
+        <div class="success-header">
 
-        <p><strong>Order Number:</strong> {{ order.id }}</p>
+            <div class="success-icon">
+                ✓
+            </div>
 
-        <p><strong>Customer Name:</strong> {{ order.customer_name }}</p>
+            <span class="section-eyebrow">ORDER CONFIRMED</span>
 
-        <p><strong>Email:</strong> {{ order.email }}</p>
+            <h1>Thank You for Your Order!</h1>
 
-        <p><strong>Phone:</strong> {{ order.phone }}</p>
+            <p>
+                Your order has been placed successfully.
+                We're excited to be part of your next adventure!
+            </p>
 
-        <p><strong>Delivary Address:</strong> {{ order.delivery_address }}</p>
+        </div>
 
-        <p><strong>Payment Method:</strong> Cash on Delivery</p>
+        <!-- Order Number -->
+        <div class="success-order-number">
 
-        <p><strong>Order Status:</strong> {{ order.status }}</p>
+            <span>YOUR ORDER NUMBER</span>
 
-        <h2>Total: Rs. {{ order.total_price }}</h2>
+            <strong>#{{ order.id }}</strong>
+
+            <p>
+                {{ order.created_at|date:"d M Y, h:i A" }}
+            </p>
+
+        </div>
+
+        <!-- Ordered Products -->
+        <div class="success-section">
+
+            <h2>Order Summary</h2>
+
+            {% for item in order.items.all %}
+
+                <div class="success-product">
+
+                    <div class="success-product-left">
+
+                        <div class="success-product-image">
+
+                            {% if item.product and item.product.image %}
+
+                                <img
+                                    src="{{ item.product.image.url }}"
+                                    alt="{{ item.product_name }}"
+                                >
+
+                            {% else %}
+
+                                <span>🚣</span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="success-product-info">
+
+                            <strong>{{ item.product_name }}</strong>
+
+                            <span>Quantity: {{ item.quantity }}</span>
+
+                        </div>
+
+                    </div>
+
+                    <span class="success-product-price">
+                        Rs. {{ item.price|floatformat:2 }}
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+            <div class="success-total">
+
+                <span>Total Amount</span>
+
+                <strong>
+                    Rs. {{ order.total_price|floatformat:2 }}
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- Customer Details -->
+        <div class="success-section">
+
+            <h2>Delivery Information</h2>
+
+            <div class="success-customer-details">
+
+                <div>
+                    <span>Customer Name</span>
+                    <strong>{{ order.customer_name }}</strong>
+                </div>
+
+                <div>
+                    <span>Email Address</span>
+                    <strong>{{ order.email }}</strong>
+                </div>
+
+                <div>
+                    <span>Phone Number</span>
+                    <strong>{{ order.phone }}</strong>
+                </div>
+
+                <div>
+                    <span>Delivery Address</span>
+                    <strong>{{ order.delivery_address|linebreaksbr }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Payment and Status -->
+        <div class="success-payment">
+
+            <div>
+                <span>Payment Method</span>
+                <strong>{{ order.get_payment_method_display }}</strong>
+            </div>
+
+            <div>
+                <span>Order Status</span>
+                <strong class="success-status">
+                    {{ order.get_status_display }}
+                </strong>
+            </div>
+
+        </div>
+
+        <!-- COD Information -->
+        <div class="success-note">
+            <span>ⓘ</span>
+            <p>
+                Please prepare the payment when your order is delivered.
+                Payment will be collected upon delivery.
+            </p>
+        </div>
+
+        <!-- Actions -->
+        <div class="success-actions">
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'order_detail' order.id %}" class="success-track-btn">
+                    Track My Order →
+                </a>
+            {% endif %}
+
+            <a href="{% url 'product_list' %}" class="success-shop-btn">
+                Continue Shopping
+            </a>
+
+        </div>
+
     </div>
-    <p>Please prepare the payment when your order is delivered.</p>
 
-    <a href="{% url 'product_list' %}" class="btn">
-        Continue Shopping
-    </a>
 </section>
 
 {% endblock %}

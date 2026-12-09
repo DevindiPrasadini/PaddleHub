@@ -1,48 +1,77 @@
+
 {% extends 'shop/base.html' %}
 
 {% block title %}Checkout | PaddleHub{% endblock %}
 
 {% block content %}
 
-<section class="shop-section">
-    <h1>Checkout</h1>
+<section class="checkout-page">
 
-    <h2>Order Summary</h2>
+    <div class="checkout-heading">
+        <span class="section-eyebrow">ALMOST THERE</span>
+        <h1>Complete Your Order</h1>
+        <p>Confirm your items and provide your delivery details.</p>
+    </div>
 
-    {% for item in cart_items %}
+    <div class="checkout-layout">
 
-    <div class="cart-item">
-        <div class="cart-item-info">
-            <h3>{{ item.product.make }} {{ item.product.model }}</h3>
-            <p>Quantity: {{ item.quantity }}</p>
-            <p>Subtotal: Rs.{{ item.subtotal }}</p>
+        <div class="checkout-form-section">
+
+            <h2>Delivery Details</h2>
+
+            <form method="POST" action="{% url 'checkout' %}" class="checkout-form">
+                {% csrf_token %}
+
+                <label for="customer_name">Full Name</label>
+                <input type="text" id="customer_name" name="customer_name" required>
+
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required>
+
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" required>
+
+                <label for="delivery_address">Delivery Address</label>
+                <textarea id="delivery_address" name="delivery_address" required></textarea>
+
+                <button type="submit" class="checkout-submit-btn">
+                    Place Order →
+                </button>
+            </form>
+
         </div>
 
+        <aside class="checkout-order-summary">
+
+            <h2>Order Summary</h2>
+
+            {% for item in cart_items %}
+
+            <div class="checkout-order-item">
+                <div>
+                    <h3>{{ item.product.make }} {{ item.product.model }}</h3>
+                    <p>Quantity: {{ item.quantity }}</p>
+                </div>
+
+                <strong>Rs. {{ item.subtotal }}</strong>
+            </div>
+
+            {% endfor %}
+
+            <div class="checkout-total">
+                <span>Total</span>
+                <strong>Rs. {{ total }}</strong>
+            </div>
+
+            <div class="checkout-security-note">
+                <span>🔒</span>
+                <p>Your order information is protected.</p>
+            </div>
+
+        </aside>
+
     </div>
-    {% endfor %}
-    <h2>Total: Rs. {{ total }}</h2>
 
-    <h2>Delivery Details</h2>
-
-    <form method="POST" action="{% url 'checkout' %}">
-        {% csrf_token %}
-
-        <label>Full Name</label>
-        <input type="text" name="customer_name" required>
-
-        <label>Email</label>
-        <input type="email" name="email" required>
-
-        <label>Phone Number</label>
-        <input type="tel" name="phone" required>
-
-        <label>Delivery Address</label>
-        <textarea name="delivery_address" required></textarea>
-
-        <button type="submit" class="btn">
-            Place Order
-        </button>
-    </form>
 </section>
 
 {% endblock %}

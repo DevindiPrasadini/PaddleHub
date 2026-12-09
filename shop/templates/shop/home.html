@@ -5,54 +5,120 @@
 
 {% block content %}
 
+<!-- Hero Section -->
 <section class="hero">
-    <div class="hero-content">
-        <h1>Explore Beyond the Shore</h1>
-        <p>Discover quality kayaks and canoes for your next adventure.</p>
-        <a href="#products" class="btn">Explore Products</a>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content glass-panel">
+        <span class="hero-tag">YOUR NEXT ADVENTURE STARTS HERE</span>
+
+        <h1>Explore Beyond<br>the Shore.</h1>
+
+        <p>
+            Discover quality kayaks and canoes designed
+            to take you further. Find your perfect companion
+            for every water adventure.
+        </p>
+
+        <div class="hero-actions">
+            <a href="#products" class="btn btn-ocean">
+                Explore Products <span>→</span>
+            </a>
+
+            <a href="{% url 'product_list' %}" class="hero-secondary-btn">
+                Discover Our Collection
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-bottom-text">
+        <span>FIND YOUR FREEDOM ON THE WATER</span>
+        <span>01 / EXPLORE</span>
     </div>
 </section>
 
+
+<!-- Products Section -->
 <section class="products-section" id="products">
-    <h2>Our Products</h2>
+
+    <div class="section-heading">
+        <div>
+            <span class="section-eyebrow">BUILT FOR ADVENTURE</span>
+            <h2>Find Your Perfect Ride</h2>
+            <p>Explore our collection of quality kayaks and canoes.</p>
+        </div>
+
+        <a href="{% url 'product_list' %}" class="view-all-link">
+            View All Products →
+        </a>
+    </div>
 
     <div class="product-grid">
 
         {% for product in products %}
         <div class="product-card">
 
-            {% if product.image %}
-                <img src="{{ product.image.url }}" alt="{{ product.make }} {{ product.model }}">
-            {% else %}
-            <div class="no-image">No Image Available</div>
-            {% endif %}
-
-            <div class="product-info">
-                <h3>{{ product.make }} {{ product.model }}</h3>
-
-                <p>{{ product.product_type }}</p>
-
-                <p class="price">
-                    Rs. {{ product.price }}
-                </p>
-
-                <p>Stock: {{ product.stock_quantity }}</p>
-
-                {% if product.stock_quantity > 0 %}
-                <form method="POST" action="{% url 'add_to_cart' product.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn">Add to Cart</button>
-                </form>
+            <div class="product-image-wrapper">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}"
+                         alt="{{ product.make }} {{ product.model }}">
                 {% else %}
-                <p class="stock">Out of Stock</p>
+                    <div class="no-image">No Image Available</div>
                 {% endif %}
 
-                <a href="{% url 'product_detail' product.id %}" class="btn">View Details</a>
+                <span class="product-type-badge">
+                    {{ product.product_type }}
+                </span>
             </div>
 
+            <div class="product-info">
+
+                <h3>{{ product.make }} {{ product.model }}</h3>
+
+                <p class="product-description">
+                    {{ product.construction_type }}
+                </p>
+
+                <div class="product-card-bottom">
+                    <div>
+                        <span class="price-label">PRICE</span>
+                        <p class="price">Rs. {{ product.price }}</p>
+                    </div>
+
+                    {% if product.stock_quantity > 0 %}
+                        <span class="stock available">In Stock</span>
+                    {% else %}
+                        <span class="stock unavailable">Out of Stock</span>
+                    {% endif %}
+                </div>
+
+                <div class="product-card-actions">
+
+                    <a href="{% url 'product_detail' product.id %}"
+                       class="btn btn-ocean">
+                        View Details
+                    </a>
+
+                    {% if product.stock_quantity > 0 %}
+                    <form method="POST"
+                          action="{% url 'add_to_cart' product.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="cart-icon-btn"
+                                aria-label="Add to cart">
+                            🛒
+                        </button>
+                    </form>
+                    {% endif %}
+
+                </div>
+
+            </div>
         </div>
+
         {% empty %}
-            <p>No products are currently available.</p>
+            <p class="empty-products">
+                No products are currently available.
+            </p>
         {% endfor %}
 
     </div>

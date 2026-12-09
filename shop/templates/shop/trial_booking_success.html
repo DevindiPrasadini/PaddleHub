@@ -1,24 +1,49 @@
+
 {% extends 'shop/base.html' %}
 
 {% block title %}Booking Successful | PaddleHub{% endblock %}
 
 {% block content %}
 
-<section class="shop-section">
-    <div class="success-container">
+<section class="booking-success-page">
+
+    <div class="booking-success-card">
+
+        <div class="booking-success-icon">
+            ✓
+        </div>
+
+        <span class="section-eyebrow">BOOKING CONFIRMED</span>
+
         <h1>Booking Successful!</h1>
 
-        <p>
+        <p class="booking-success-message">
             Thank you for choosing PaddleHub.
             Your trial booking has been submitted successfully.
         </p>
 
-        <p>Our team will contact you to confirm your booking.</p>
+        <div class="booking-success-info">
+            <div class="booking-info-icon">✉</div>
 
-        <a href="{% url 'home' %}" class="btn">
-            Return to Home
+            <div>
+                <h3>What's Next?</h3>
+                <p>
+                    Our team will contact you to confirm your booking
+                    and provide further details.
+                </p>
+            </div>
+        </div>
+
+        <a href="{% url 'home' %}" class="booking-home-btn">
+            Return to Home →
         </a>
+
+        <p class="booking-success-footer">
+            We're excited to help you find your next adventure!
+        </p>
+
     </div>
+
 </section>
 
 {% endblock %}

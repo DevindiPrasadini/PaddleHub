@@ -293,23 +293,25 @@ def order_detail(request, order_id):
     })
 
 def register(request):
-     form = UserCreationForm()
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
 
-     if request.method == 'POST':
-          form = UserCreationForm(request.POST)
+        if form.is_valid():
+            form.save()
 
-          if form.is_valid():
-               user = form.save()
-               login(request, user)
-               messages.success(request, 'Your account was created successfully!')
-               return redirect('home')
-          else:
-               form = UserCreationForm()
+            messages.success(
+                request,
+                'Your account was created successfully! Please log in.'
+            )
 
-     return render(request, 'shop/register.html', {'form': form})
+            return redirect('login')
 
+    else:
+        form = UserCreationForm()
 
-     
+    return render(request, 'shop/register.html', {
+        'form': form
+    }) 
 
 CAPTCHA_CHARS = ''.join(
     c for c in string.ascii_uppercase + string.digits if c not in 'O0I1'

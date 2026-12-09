@@ -1,58 +1,92 @@
+
 {% extends 'shop/base.html' %}
 
 {% block title %}Contact Us | PaddleHub{% endblock %}
 
 {% block content %}
 
-<section class="shop-section">
+<section class="contact-page">
 
-    <h1>Contact PaddleHub</h1>
-
-    <p>Have a question? Send us an enquiry.</p>
+    <div class="contact-heading">
+        <span class="section-eyebrow">WE'RE HERE TO HELP</span>
+        <h1>Contact PaddleHub</h1>
+        <p>Have a question? Send us an enquiry and we'll be happy to help.</p>
+    </div>
 
     {% if messages %}
-    {% for message in messages %}
-    <p>{{ message }}</p>
-    {% endfor %}
+        {% for message in messages %}
+            <div class="contact-django-message">
+                {{ message }}
+            </div>
+        {% endfor %}
     {% endif %}
 
-    <form method="POST" id="enquiry-form">
-        {% csrf_token %}
-        <div id="form-message" role="alert"></div>
-        {{ form.as_p }}
+    <div class="contact-form-card">
 
-        <div class="captcha-section">
-            <h3>Security Verification</h3>
+        <form method="POST" id="enquiry-form">
+            {% csrf_token %}
 
-            <p>Please enter the six characters shown below.</p>
+            <div id="form-message" class="contact-alert" role="alert"></div>
 
-            <img
-                id="captcha-image"
-                src="{% url 'captcha_image' %}"
-                alt="CAPTCHA verification code"
-                width="260"
-                height="90">
-            <br><br>
+            <p>
+    <label for="{{ form.name.id_for_label }}">Name</label>
+    {{ form.name }}
+    {{ form.name.errors }}
+</p>
 
-            <label for="captcha_answer">
-                Enter CAPTCHA:
-            </label>
+<p>
+    <label for="{{ form.email.id_for_label }}">Email</label>
+    {{ form.email }}
+    {{ form.email.errors }}
+</p>
 
-            <input
-                type="text"
-                name="captcha_answer"
-                id="captcha_answer"
-                maxlength="6"
-                required
-                autocomplete="off"
-                placeholder="Enter six characters">
-        </div>
-        <br>
+<p>
+    <label for="{{ form.subject.id_for_label }}">Subject</label>
+    {{ form.subject }}
+    {{ form.subject.errors }}
+</p>
 
-        <button type="submit" class="btn">
-            Submit Enquiry
-        </button>
-    </form>
+            <!-- Message -->
+            <p>
+                <label for="{{ form.message.id_for_label }}">
+                    Message 
+                </label>
+                {{ form.message }}
+                {{ form.message.errors }}
+            </p>
+
+            <!-- CAPTCHA -->
+            <div class="captcha-section">
+                <h3>Security Verification</h3>
+                <p>Please enter the six characters shown below.</p>
+
+                <img
+                    id="captcha-image"
+                    src="{% url 'captcha_image' %}"
+                    alt="CAPTCHA verification code"
+                    width="260"
+                    height="90">
+
+                <label for="captcha_answer">Enter CAPTCHA:</label>
+
+                <input
+                    type="text"
+                    name="captcha_answer"
+                    id="captcha_answer"
+                    maxlength="6"
+                    required
+                    autocomplete="off"
+                    placeholder="Enter six characters">
+            </div>
+
+            <button type="submit" class="contact-submit-btn">
+                Submit Enquiry →
+            </button>
+
+        </form>
+
+    </div>
+
 </section>
 
 <script>
@@ -69,7 +103,6 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
 
-        // stop double submits
         submitButton.disabled = true;
 
         try {
@@ -81,33 +114,39 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const data = await response.json();
 
-            // main message + any field errors returned by Django
-            let text = data.message;
+            let text = data.message || '';
+
             if (data.errors) {
                 const details = Object.entries(data.errors).map(
-                    ([field, errs]) => field + ': ' + errs.map(e => e.message).join(' ')
+                    ([field, errs]) =>
+                        field + ': ' + errs.map(e => e.message).join(' ')
                 );
                 text += ' ' + details.join(' | ');
             }
 
             messageBox.textContent = text;
-            messageBox.style.color = data.success ? 'green' : 'red';
+            messageBox.className = 'contact-alert ' +
+                (data.success ? 'success' : 'error');
 
             if (data.success) {
                 form.reset();
             }
 
-            // always clear the CAPTCHA box (the old code is no longer valid)
             captchaInput.value = '';
 
             if (data.refresh_captcha) {
-                captchaImage.src = "{% url 'captcha_image' %}?t=" + Date.now();
+                captchaImage.src =
+                    "{% url 'captcha_image' %}?t=" + Date.now();
             }
 
         } catch (error) {
             console.error('Enquiry submission error:', error);
-            messageBox.textContent = 'Something went wrong. Please try again.';
-            messageBox.style.color = 'red';
+
+            messageBox.textContent =
+                'Something went wrong. Please try again.';
+
+            messageBox.className = 'contact-alert error';
+
         } finally {
             submitButton.disabled = false;
         }

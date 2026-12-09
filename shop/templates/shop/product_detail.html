@@ -5,56 +5,173 @@
 
 {% block content %}
 
-<section class="shop-section">
+<section class="product-details-page">
 
-    <div class="product-detail">
+    <div class="product-breadcrumb">
+        <a href="{% url 'product_list' %}">Shop</a>
+        <span>/</span>
+        <span>{{ product.make }} {{ product.model }}</span>
+    </div>
 
-        {% if product.image %}
-            <img
-                src="{{ product.image.url }}"
-                alt="{{ product.make }} {{ product.model }}"
-            >
-        {% else %}
-            <div class="no-image">No Image Available</div>
-        {% endif %}
+    <!-- Main Product Section -->
+    <div class="product-detail-card">
+
+        <div class="product-detail-image">
+
+            {% if product.image %}
+                <img
+                    src="{{ product.image.url }}"
+                    alt="{{ product.make }} {{ product.model }}"
+                >
+            {% else %}
+                <div class="product-detail-no-image">
+                    <span>🚣</span>
+                    <p>No Image Available</p>
+                </div>
+            {% endif %}
+
+            <span class="product-detail-type">
+                {{ product.product_type }}
+            </span>
+
+        </div>
 
         <div class="product-detail-info">
 
+            <span class="section-eyebrow">
+                EXPLORE YOUR NEXT ADVENTURE
+            </span>
+
             <h1>{{ product.make }} {{ product.model }}</h1>
 
-            <p>{{ product.product_type }}</p>
+            <p class="product-detail-category">
+                {{ product.product_type }}
+            </p>
 
-            <p>Construction: {{ product.construction_type }}</p>
+            <div class="product-detail-price">
+                <span>Price</span>
+                <h2>Rs. {{ product.price|floatformat:2 }}</h2>
+            </div>
 
-            <h2 class="price">Rs. {{ product.price }}</h2>
+            <div class="product-availability">
 
-            <p>{{ product.description }}</p>
+                {% if product.stock_quantity > 0 %}
+                    <span class="availability-dot"></span>
+                    <strong>In Stock</strong>
+                    <span>{{ product.stock_quantity }} available</span>
+                {% else %}
+                    <span class="availability-dot unavailable"></span>
+                    <strong>Out of Stock</strong>
+                {% endif %}
 
-            <p>Available stock: {{ product.stock_quantity }}</p>
+            </div>
 
-            {% if product.stock_quantity > 0 %}
+            <div class="product-detail-actions">
 
-                <form method="POST" action="{% url 'add_to_cart' product.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn">
-                        Add to Cart
+                {% if product.stock_quantity > 0 %}
+
+                    <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                        {% csrf_token %}
+
+                        <button type="submit" class="detail-add-cart-btn">
+                            ＋ Add to Cart
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <button class="detail-add-cart-btn disabled-btn" disabled>
+                        Currently Unavailable
                     </button>
-                </form>
 
-            {% else %}
+                {% endif %}
 
-                <p>Out of stock</p>
+                <a
+                    href="{% url 'trial_booking_product' product.id %}"
+                    class="detail-trial-btn"
+                >
+                    Book a Trial
+                </a>
 
-            {% endif %}
+            </div>
 
-            <a href="{% url 'trial_booking_product' product.id %}" class="btn">
-                Book a Trial for This Product
+            <a href="{% url 'product_list' %}" class="back-to-shop-link">
+                ← Back to Shop
             </a>
 
-            <a href="{% url 'product_list' %}" class="btn">
-                Back to Shop
-            </a>
+        </div>
 
+    </div>
+
+    <!-- Description Section -->
+    <div class="product-description-section">
+
+        <div class="product-section-heading">
+            <span class="section-eyebrow">PRODUCT OVERVIEW</span>
+            <h2>About This Product</h2>
+        </div>
+
+        <p>
+            {{ product.description|default:"No product description available." }}
+        </p>
+
+    </div>
+
+    <!-- Specifications -->
+    <div class="product-specifications-section">
+
+        <div class="product-section-heading">
+            <span class="section-eyebrow">PRODUCT INFORMATION</span>
+            <h2>Specifications</h2>
+        </div>
+
+        <div class="product-specifications">
+
+            <div class="specification-item">
+                <span>Construction Type</span>
+                <strong>{{ product.construction_type }}</strong>
+            </div>
+
+            <div class="specification-item">
+                <span>Product Type</span>
+                <strong>{{ product.product_type }}</strong>
+            </div>
+
+            <div class="specification-item">
+                <span>Availability</span>
+
+                {% if product.stock_quantity > 0 %}
+                    <strong class="stock-available">In Stock</strong>
+                {% else %}
+                    <strong class="stock-unavailable">Out of Stock</strong>
+                {% endif %}
+            </div>
+
+            <div class="specification-item">
+                <span>Available Quantity</span>
+                <strong>{{ product.stock_quantity }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Extra Information -->
+    <div class="product-detail-note">
+
+        <div>
+            <span>✓</span>
+            <p>Explore quality water sports equipment.</p>
+        </div>
+
+        <div>
+            <span>✓</span>
+            <p>Book a product trial before making your decision.</p>
+        </div>
+
+        <div>
+            <span>✓</span>
+            <p>Convenient Cash on Delivery available.</p>
         </div>
 
     </div>

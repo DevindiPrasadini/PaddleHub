@@ -1,0 +1,195 @@
+
+/* =========================================
+   PADDLEHUB - AUTHENTICATION PAGES
+========================================= */
+
+.auth-page {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 65px 20px;
+    background: #F5F8F9;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 470px;
+    padding: 40px;
+
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #E3EAED;
+    border-radius: 20px;
+    box-shadow: 0 12px 35px rgba(16, 42, 67, 0.08);
+}
+
+.auth-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-heading .section-eyebrow {
+    color: #087E83;
+    font-size: 0.76rem;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+}
+
+.auth-heading h1 {
+    color: #102A43;
+    font-size: 2rem;
+    font-weight: 750;
+    margin: 12px 0 8px;
+}
+
+.auth-heading p {
+    color: #64748B;
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+/* Django form fields */
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-form p {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 19px;
+}
+
+.auth-form label {
+    color: #243746;
+    font-size: 0.9rem;
+    font-weight: 650;
+}
+
+.auth-form input:not([type="checkbox"]) {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+
+    background: #F8FAFB;
+    border: 1px solid #DCE5E9;
+    border-radius: 9px;
+
+    color: #243746;
+    font-family: inherit;
+    font-size: 0.95rem;
+    outline: none;
+
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-form input:focus {
+    border-color: #087E83;
+    box-shadow: 0 0 0 3px rgba(8, 126, 131, 0.12);
+}
+
+.auth-form .helptext {
+    color: #64748B;
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.auth-form .errorlist {
+    padding-left: 18px;
+    margin: 4px 0;
+    color: #B45353;
+    font-size: 0.83rem;
+}
+
+.auth-form ul {
+    color: #64748B;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    margin: 5px 0 15px;
+}
+
+/* Login / Register button */
+
+.auth-submit-btn {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 10px;
+
+    background: #087E83;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.auth-submit-btn:hover {
+    background: #06666A;
+    transform: translateY(-2px);
+}
+
+/* Footer link */
+
+.auth-footer {
+    margin-top: 25px;
+    padding-top: 22px;
+    border-top: 1px solid #E8EEF0;
+
+    color: #64748B;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.auth-footer a {
+    color: #087E83;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    color: #102A43;
+    text-decoration: underline;
+}
+
+/* Responsive */
+
+@media (max-width: 500px) {
+    .auth-page {
+        padding: 40px 16px;
+    }
+
+    .auth-card {
+        padding: 28px 22px;
+    }
+
+    .auth-heading h1 {
+        font-size: 1.7rem;
+    }
+}
+
+/* register page */
+
+.auth-page:has(.auth-form) .auth-card {
+    max-width: 490px;
+}
+
+.auth-form input,
+.auth-form select,
+.auth-form textarea {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-form input:focus,
+.auth-form select:focus,
+.auth-form textarea:focus {
+    outline: none;
+    border-color: #087E83;
+    box-shadow: 0 0 0 3px rgba(8, 126, 131, 0.08);
+}

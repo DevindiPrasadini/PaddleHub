@@ -1,112 +1,212 @@
- 
+
 {% extends 'shop/base.html' %}
 
 {% block title %}Order Details | PaddleHub{% endblock %}
 
 {% block content %}
 
-<section class="shop-section">
+<section class="order-details-page">
 
-    <h1>Order Details</h1>
+    <!-- Page Heading -->
+    <div class="order-details-heading">
+        <span class="section-eyebrow">YOUR PURCHASE</span>
+        <h1>Order Details</h1>
+        <p>View your order information and track its delivery progress.</p>
+    </div>
 
-    <div class="order-card">
+    <div class="order-details-card">
 
-        <h2>Order #{{ order.id }}</h2>
+        <!-- Order Header -->
+        <div class="details-card-header">
 
-        <p><strong>Order Date:</strong>
-            {{ order.created_at|date:"d M Y, h:i A" }}
-        </p>
+            <div>
+                <span class="order-number">
+                    ORDER #{{ order.id }}
+                </span>
 
-       <h3>Order Tracking</h3>
-
-<div class="order-tracking">
-
-    {% if order.status == 'Cancelled' %}
-
-        <p class="status-cancelled">
-            Your order has been cancelled.
-        </p>
-
-    {% else %}
-
-        <div class="tracking-steps">
-
-            <div class="tracking-step {% if order.status == 'Pending' or order.status == 'Confirmed' or order.status == 'Dispatched' or order.status == 'Completed' %}active{% endif %}">
-                <span>1</span>
-                <p>Pending</p>
+                <p class="order-date">
+                    Placed on {{ order.created_at|date:"d M Y, h:i A" }}
+                </p>
             </div>
 
-            <div class="tracking-step {% if order.status == 'Confirmed' or order.status == 'Dispatched' or order.status == 'Completed' %}active{% endif %}">
-                <span>2</span>
-                <p>Confirmed</p>
+            <span class="order-status status-{{ order.status|lower }}">
+                {{ order.get_status_display }}
+            </span>
+
+        </div>
+
+        <!-- Order Tracking -->
+        <div class="details-section">
+
+            <h2>Order Tracking</h2>
+
+            <div class="order-tracking">
+
+                {% if order.status == 'Cancelled' %}
+
+                    <div class="tracking-cancelled">
+                        <span>!</span>
+                        <p>Your order has been cancelled.</p>
+                    </div>
+
+                {% else %}
+
+                    <div class="tracking-steps">
+
+                        <div class="tracking-step {% if order.status == 'Pending' or order.status == 'Confirmed' or order.status == 'Dispatched' or order.status == 'Completed' %}active{% endif %}">
+                            <span>1</span>
+                            <p>Pending</p>
+                        </div>
+
+                        <div class="tracking-step {% if order.status == 'Confirmed' or order.status == 'Dispatched' or order.status == 'Completed' %}active{% endif %}">
+                            <span>2</span>
+                            <p>Confirmed</p>
+                        </div>
+
+                        <div class="tracking-step {% if order.status == 'Dispatched' or order.status == 'Completed' %}active{% endif %}">
+                            <span>3</span>
+                            <p>Dispatched</p>
+                        </div>
+
+                        <div class="tracking-step {% if order.status == 'Completed' %}active{% endif %}">
+                            <span>4</span>
+                            <p>Completed</p>
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
             </div>
 
-            <div class="tracking-step {% if order.status == 'Dispatched' or order.status == 'Completed' %}active{% endif %}">
-                <span>3</span>
-                <p>Dispatched</p>
-            </div>
+            <p class="current-order-status">
+                Current Status:
+                <strong>{{ order.get_status_display }}</strong>
+            </p>
 
-            <div class="tracking-step {% if order.status == 'Completed' %}active{% endif %}">
-                <span>4</span>
-                <p>Completed</p>
+        </div>
+
+        <!-- Ordered Products -->
+        <div class="details-section">
+
+            <h2>Ordered Products</h2>
+
+            <div class="details-products">
+
+                {% for item in order.items.all %}
+
+                    <div class="details-product">
+
+                        <div class="details-product-left">
+
+                            <div class="details-product-image">
+
+                                {% if item.product and item.product.image %}
+
+                                    <img
+                                        src="{{ item.product.image.url }}"
+                                        alt="{{ item.product_name }}"
+                                    >
+
+                                {% else %}
+
+                                    <span>🚣</span>
+
+                                {% endif %}
+
+                            </div>
+
+                            <div class="details-product-info">
+
+                                <strong>{{ item.product_name }}</strong>
+
+                                <span>
+                                    Quantity: {{ item.quantity }}
+                                </span>
+
+                                <span>
+                                    Unit Price: Rs. {{ item.price|floatformat:2 }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="details-product-subtotal">
+
+                            <span>Subtotal</span>
+
+                            <strong>
+                                Rs. {% widthratio item.price 1 item.quantity %}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
             </div>
 
         </div>
 
-    {% endif %}
+        <!-- Customer Information -->
+        <div class="details-section">
 
-</div>
+            <h2>Customer Information</h2>
 
-<p><strong>Current Status:</strong> {{ order.status }}</p>
+            <div class="customer-details-grid">
 
-        <p><strong>Payment Method:</strong>
-            {{ order.get_payment_method_display }}
-        </p>
+                <div class="customer-detail">
+                    <span>Name</span>
+                    <strong>{{ order.customer_name }}</strong>
+                </div>
 
-        <hr>
+                <div class="customer-detail">
+                    <span>Email Address</span>
+                    <strong>{{ order.email }}</strong>
+                </div>
 
-        <h3>Customer Information</h3>
+                <div class="customer-detail">
+                    <span>Phone Number</span>
+                    <strong>{{ order.phone }}</strong>
+                </div>
 
-        <p><strong>Name:</strong> {{ order.customer_name }}</p>
+                <div class="customer-detail">
+                    <span>Payment Method</span>
+                    <strong>{{ order.get_payment_method_display }}</strong>
+                </div>
 
-        <p><strong>Email:</strong> {{ order.email }}</p>
-
-        <p><strong>Phone:</strong> {{ order.phone }}</p>
-
-        <p><strong>Delivery Address:</strong></p>
-        <p>{{ order.delivery_address|linebreaksbr }}</p>
-
-        <hr>
-
-        <h3>Ordered Products</h3>
-
-        {% for item in order.items.all %}
-
-            <div class="order-item">
-
-                <p><strong>{{ item.product_name }}</strong></p>
-
-                <p>Quantity: {{ item.quantity }}</p>
-
-                <p>Unit Price: Rs. {{ item.price }}</p>
-
-                <p>Subtotal: Rs. {{ item.price|floatformat:2 }} x {{ item.quantity }}</p>
+                <div class="customer-detail address-detail">
+                    <span>Delivery Address</span>
+                    <strong>{{ order.delivery_address|linebreaksbr }}</strong>
+                </div>
 
             </div>
 
-            <hr>
+        </div>
 
-        {% endfor %}
+        <!-- Order Total -->
+        <div class="details-total-section">
 
-        <h3>Total: Rs. {{ order.total_price }}</h3>
+            <span>Order Total</span>
+
+            <strong>
+                Rs. {{ order.total_price|floatformat:2 }}
+            </strong>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="details-footer">
+
+            <a href="{% url 'my_orders' %}" class="back-orders-btn">
+                ← Back to My Orders
+            </a>
+
+        </div>
 
     </div>
-
-    <br>
-
-    <a href="{% url 'my_orders' %}" class="btn">
-        Back to My Orders
-    </a>
 
 </section>
 

@@ -3,27 +3,56 @@ from django import forms
 from .models import Enquiry, TrialBooking
 
 
+
+from django import forms
+from .models import Enquiry, TrialBooking
+
+
 class EnquiryForm(forms.ModelForm):
+
+    name = forms.CharField(
+        required=True,
+        error_messages={
+            'required': 'Please enter your name.'
+        },
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Your full name',
+            'required': 'required'
+        })
+    )
+
+    email = forms.EmailField(
+        required=True,
+        error_messages={
+            'required': 'Please enter your email address.',
+            'invalid': 'Please enter a valid email address.'
+        },
+        widget=forms.EmailInput(attrs={
+            'placeholder': 'Your email address',
+            'required': 'required'
+        })
+    )
 
     class Meta:
         model = Enquiry
         fields = ['name', 'email', 'subject', 'message']
 
+    class Meta:
+        model = Enquiry
+        fields = ['name', 'email', 'subject', 'message']
         widgets = {
-            'name': forms.TextInput(attrs={
-                'placeholder': 'Your full name'
-            }),
-            'email': forms.EmailInput(attrs={
-                'placeholder': 'Your email address'
-            }),
-            'subject': forms.TextInput(attrs={
-                'placeholder': 'Enquiry subject'
-            }),
-            'message': forms.Textarea(attrs={
-                'placeholder': 'Write your enquiry here...',
-                'rows': 5
-            }),
-        }
+           'name': forms.TextInput(attrs={
+           'placeholder': 'Your full name',
+           'required': 'required'
+         }),
+           'subject': forms.TextInput(attrs={
+           'placeholder': 'Enquiry subject',
+           'required': 'required'
+        }),
+           'message': forms.Textarea(attrs={
+            'placeholder': 'Write your message...'
+        }),
+   }
 
 
 class TrialBookingForm(forms.ModelForm):

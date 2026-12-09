@@ -1,0 +1,240 @@
+
+/* =========================================
+   PADDLEHUB - CONTACT PAGE
+========================================= */
+
+.contact-page {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 65px 6%;
+}
+
+.contact-heading {
+    text-align: center;
+    margin-bottom: 38px;
+}
+
+.contact-heading .section-eyebrow {
+    color: #087E83;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+}
+
+.contact-heading h1 {
+    margin: 12px 0;
+    color: #102A43;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 750;
+}
+
+.contact-heading p {
+    color: #64748B;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.contact-form-card {
+    max-width: 750px;
+    margin: 0 auto;
+    padding: 38px;
+
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #E3EAED;
+    border-radius: 20px;
+    box-shadow: 0 12px 35px rgba(16, 42, 67, 0.07);
+}
+
+.contact-form-card form {
+    display: flex;
+    flex-direction: column;
+}
+
+.contact-form-card form p {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.contact-form-card label {
+    color: #243746;
+    font-size: 0.9rem;
+    font-weight: 650;
+}
+
+.contact-form-card input:not([type="checkbox"]),
+.contact-form-card select,
+.contact-form-card textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 13px 15px;
+
+    background: #F8FAFB;
+    border: 1px solid #DCE5E9;
+    border-radius: 9px;
+
+    color: #243746;
+    font-family: inherit;
+    font-size: 0.95rem;
+    outline: none;
+
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contact-form-card textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.contact-form-card input:focus,
+.contact-form-card select:focus,
+.contact-form-card textarea:focus {
+    border-color: #087E83;
+    box-shadow: 0 0 0 3px rgba(8, 126, 131, 0.12);
+}
+
+/* Django field errors and help text */
+
+.contact-form-card .helptext {
+    color: #64748B;
+    font-size: 0.8rem;
+}
+
+.contact-form-card .errorlist {
+    margin: 5px 0;
+    padding-left: 18px;
+    color: #B45353;
+    font-size: 0.85rem;
+}
+
+/* CAPTCHA */
+
+.captcha-section {
+    margin-top: 12px;
+    padding: 24px;
+
+    background: #F5F8F9;
+    border: 1px solid #E2EAED;
+    border-radius: 14px;
+}
+
+.captcha-section h3 {
+    color: #102A43;
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+}
+
+.captcha-section p {
+    color: #64748B;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.captcha-section img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+
+    background: #FFFFFF;
+    border: 1px solid #DCE5E9;
+    border-radius: 9px;
+}
+
+.captcha-section label {
+    display: block;
+    margin: 14px 0 8px;
+}
+
+.captcha-section input {
+    max-width: 300px;
+    letter-spacing: 4px;
+    font-weight: 650;
+    text-transform: uppercase;
+}
+
+/* Submit button */
+
+.contact-submit-btn {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 24px;
+
+    background: #087E83;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.contact-submit-btn:hover {
+    background: #06666A;
+    transform: translateY(-2px);
+}
+
+.contact-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Response messages */
+
+.contact-alert {
+    display: none;
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.contact-alert.success {
+    display: block;
+    color: #176B45;
+    background: #E8F5EE;
+    border: 1px solid #B8E2CA;
+}
+
+.contact-alert.error {
+    display: block;
+    color: #A33C3C;
+    background: #FCECEC;
+    border: 1px solid #F0C5C5;
+}
+
+/* Django messages */
+
+.contact-django-message {
+    max-width: 750px;
+    margin: 0 auto 15px;
+    padding: 13px 16px;
+    border-radius: 9px;
+    background: #E8F4F2;
+    color: #087E83;
+    font-size: 0.9rem;
+}
+
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    .contact-page {
+        padding: 40px 5%;
+    }
+
+    .contact-form-card {
+        padding: 23px 18px;
+    }
+
+    .captcha-section {
+        padding: 18px;
+    }
+}

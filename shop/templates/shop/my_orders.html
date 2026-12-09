@@ -1,52 +1,171 @@
+
 {% extends 'shop/base.html' %}
 
 {% block title %}My Orders | PaddleHub{% endblock %}
 
 {% block content %}
 
-<section class="shop-section">
-    <h1>My Orders</h1>
+<section class="orders-page">
+
+    <!-- Page Heading -->
+    <div class="orders-heading">
+        <span class="section-eyebrow">YOUR PURCHASES</span>
+        <h1>My Orders</h1>
+        <p>Keep track of your PaddleHub orders and their delivery progress.</p>
+    </div>
 
     {% if orders %}
 
-    {% for order in orders %}
+        <div class="orders-list">
 
-    <div class="order-card">
+            {% for order in orders %}
 
-        <h3>Order #{{ order.id }}</h3>
+                <article class="order-card">
 
-        <p>Date: {{ order.created_at|date:"d M Y, h:i A" }}</p>
+                    <!-- Order Header -->
+                    <div class="order-card-header">
 
-        <p>Status: {{ order.status }}</p>
+                        <div>
+                            <span class="order-number">
+                                ORDER #{{ order.id }}
+                            </span>
 
-        <p>Payment: {{ order.get_payment_method_display }}</p>
+                            <p class="order-date">
+                                {{ order.created_at|date:"d M Y, h:i A" }}
+                            </p>
+                        </div>
 
-        <p>Total: Rs. {{ order.total_price }}</p>
+                        <span class="order-status status-{{ order.status|lower }}">
+                            {{ order.get_status_display }}
+                        </span>
 
-        <h3>Ordered Products</h3>
+                    </div>
 
-        <a href="{% url 'order_detail' order.id %}" class="btn">
-    View Order Details
-</a>
+                    <!-- Order Body -->
+                    <div class="order-card-body">
 
-        {% for item in order.items.all %}
-        <p>
-            {{ item.product_name }} x {{ item.quantity }} - Rs. {{ item.price }}
-        </p>
-        {% endfor %}
-    </div>
-   <hr>
-   {% endfor %}
+                        <div class="order-products">
 
-   {% else %}
+                            <h3>Ordered Products</h3>
 
-    <p>You haven't placed any orders yet.</p>
+                            {% for item in order.items.all %}
 
-    <a href="{% url 'product_list' %}" class="btn">
-        Start Shopping
-    </a>
+                                <div class="order-product">
+
+                                    <!-- Product Image and Information -->
+                                    <div class="order-product-left">
+
+                                        <div class="order-product-image">
+
+                                            {% if item.product and item.product.image %}
+
+                                                <img
+                                                    src="{{ item.product.image.url }}"
+                                                    alt="{{ item.product_name }}"
+                                                >
+
+                                            {% else %}
+
+                                                <span>🚣</span>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                        <div class="order-product-info">
+
+                                            <span class="order-product-name">
+                                                {{ item.product_name }}
+                                            </span>
+
+                                            <span class="order-product-quantity">
+                                                Quantity: {{ item.quantity }}
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Product Price -->
+                                    <span class="order-product-price">
+                                        Rs. {{ item.price|floatformat:2 }}
+                                    </span>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Order Summary -->
+                        <div class="order-summary">
+
+                            <div>
+                                <span class="order-summary-label">
+                                    Payment Method
+                                </span>
+
+                                <strong>
+                                    {{ order.get_payment_method_display }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span class="order-summary-label">
+                                    Order Total
+                                </span>
+
+                                <strong class="order-total">
+                                    Rs. {{ order.total_price|floatformat:2 }}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Order Footer -->
+                    <div class="order-card-footer">
+
+                        <a
+                            href="{% url 'order_detail' order.id %}"
+                            class="order-details-btn"
+                        >
+                            View Order Details <span>→</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <!-- Empty Orders -->
+        <div class="empty-orders">
+
+            <div class="empty-orders-icon">
+                ⌑
+            </div>
+
+            <h2>No orders yet</h2>
+
+            <p>
+                You haven't placed any orders.
+                Your next adventure starts here.
+            </p>
+
+            <a href="{% url 'product_list' %}" class="orders-shop-btn">
+                Explore Products →
+            </a>
+
+        </div>
 
     {% endif %}
+
 </section>
 
 {% endblock %}

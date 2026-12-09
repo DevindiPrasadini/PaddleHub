@@ -1,117 +1,216 @@
+
 {% extends 'shop/base.html' %}
 
 {% block title %}Shop | PaddleHub{% endblock %}
 
 {% block content %}
 
-
-
 <section class="shop-section">
-    <h1>Explore Our Collection</h1>
-    <p>Find the perfect canoe or kayak for your next adventure.</p>
 
-    <!-- product filters -->
-     <form method="GET" class="filter-form">
+    <!-- Page Heading -->
+    <div class="shop-heading">
+        <span class="section-eyebrow">FIND YOUR NEXT ADVENTURE</span>
+        <h1>Explore Our Collection</h1>
+        <p>Find the perfect canoe or kayak for your next adventure.</p>
+    </div>
 
-        <div class="filter-group">
-            <label for="make">Make</label>
-            <select name="make" id="make">
-                <option value="">All Makes</option>
-                {% for item in makes %}
-                <option value="{{ item }}"
-                {% if request.GET.make == item %}selected{% endif %}
-                >{{ item }}</option>
-                {% endfor %}
-            </select>
+    <!-- Filters -->
+    <form method="GET" class="filter-form">
+
+        <div class="filter-heading">
+            <div>
+                <h3>Find Your Equipment</h3>
+                <p>Filter products to find your perfect match.</p>
+            </div>
+            <span class="filter-icon">⚙</span>
         </div>
 
+        <div class="filter-fields">
+
+            <div class="filter-group">
+                <label for="make">Make</label>
+                <select name="make" id="make">
+                    <option value="">All Makes</option>
+                    {% for item in makes %}
+                    <option value="{{ item }}"
+                        {% if request.GET.make == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="construction">Construction Type</label>
+                <select name="construction" id="construction">
+                    <option value="">All Types</option>
+                    {% for construction in constructions %}
+                    <option value="{{ construction }}"
+                        {% if request.GET.construction == construction %}selected{% endif %}>
+                        {{ construction }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="min_price">Minimum Price</label>
+                <input
+                    type="number"
+                    name="min_price"
+                    id="min_price"
+                    value="{{ request.GET.min_price }}"
+                    placeholder="Minimum price"
+                >
+            </div>
+
+            <div class="filter-group">
+                <label for="max_price">Maximum Price</label>
+                <input
+                    type="number"
+                    name="max_price"
+                    id="max_price"
+                    value="{{ request.GET.max_price }}"
+                    placeholder="Maximum price"
+                >
+            </div>
+
+            <div class="filter-group">
+                <label for="sort">Sort By</label>
+                <select name="sort" id="sort">
+                    <option value="">Default</option>
+                    <option value="low" {% if request.GET.sort == 'low' %}selected{% endif %}>
+                        Price: Low to High
+                    </option>
+                    <option value="high" {% if request.GET.sort == 'high' %}selected{% endif %}>
+                        Price: High to Low
+                    </option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="filter-submit">
+                Apply Filters →
+            </button>
+
+            <a href="{% url 'product_list' %}" class="filter-clear">
+                Clear Filters
+            </a>
+        </div>
+
+    </form>
+
+    <!-- Product Collection -->
+    <div class="shop-results-heading">
         <div>
-            <label>Construction Type</label>
-            <select name="construction">
-                <option value="">All Types</option>
-                {% for construction in constructions %}
-                <option value="{{ construction }}"
-                {% if request.GET.construction == construction %}selected{% endif %}>
-                    {{ construction }}
-                </option>
-                {% endfor %}
-            </select>
+            <span class="section-eyebrow">OUR COLLECTION</span>
+            <h2>Available Equipment</h2>
         </div>
+    </div>
 
-        <div>
-            <label>Minimum Price</label>
-            <input type="number" name="min_price"
-            value="{{ request.GET.min_price }}"
-            placeholder="Minimum price">
-        </div>
-        
-        <div>
-             <label>Maximum Price</label>
-            <input type="number" name="max_price"
-            value="{{ request.GET.max_price }}"
-            placeholder="Maximum price">
-        </div>
-
-        <div>
-            <label>Sort By</label>
-            <select name="sort">
-                <option value="">Default</option>
-                <option value="low"{% if request.GET.sort == 'low'%}selected{% endif %}>Price: Low to High</option>
-                <option value="high" {% if request.GET.sort == 'high' %}selected{% endif %}>Price: High to low</option>
-            </select>
-        </div>
-
-        <button type="submit">Apply Filters</button>
-        <a href="{% url 'product_list' %}">Clear Filters</a>
-     </form>
-
-     <!-- products -->
-      <div class="product-grid">
+    <div class="product-grid">
 
         {% for product in products %}
 
         <div class="product-card">
 
-            {% if product.image %}
-            <img src="{{ product.image.url }}"
-            alt="{{ product.make }} {{ product.model }}">
-            {% else %}
-            <div class="no-image">No Image Available</div>
-            {% endif %}
+            <div class="shop-product-image">
 
-            <div class="product-info">
-                <span class="product-type">
+                {% if product.image %}
+                    <img
+                        src="{{ product.image.url }}"
+                        alt="{{ product.make }} {{ product.model }}"
+                    >
+                {% else %}
+                    <div class="no-image">
+                        <span>🚣</span>
+                        <p>No Image Available</p>
+                    </div>
+                {% endif %}
+
+                <span class="shop-product-type">
                     {{ product.product_type }}
                 </span>
+
+            </div>
+
+            <div class="product-info">
+
+                <span class="shop-construction">
+                    {{ product.construction_type }}
+                </span>
+
                 <h3>{{ product.make }} {{ product.model }}</h3>
-                
-                <p>{{ product.construction_type }}</p>
 
-                <p class="price">
-                    Rs. {{ product.price }}
-                </p>
+                <div class="shop-product-bottom">
 
-                <p class="stock">
-                    Available stock: {{ product.stock_quantity }}
-                </p>
-                <div class="card-actions">
-                    <a href="{% url 'product_detail' product.id %}" class="btn">View Details</a>
+                    <div>
+                        <span class="shop-price-label">Price</span>
+                        <p class="price">
+                            Rs. {{ product.price|floatformat:2 }}
+                        </p>
+                    </div>
 
                     {% if product.stock_quantity > 0 %}
-                    <form method="POST" action="{% url 'add_to_cart' product.id %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn">Add to Cart</button>
-                    </form>
+                        <span class="shop-stock available">
+                            In Stock
+                        </span>
                     {% else %}
-                    <p>Out of Stock</p>
+                        <span class="shop-stock unavailable">
+                            Out of Stock
+                        </span>
                     {% endif %}
+
                 </div>
-                
+
+                <div class="card-actions">
+
+                    <a
+                        href="{% url 'product_detail' product.id %}"
+                        class="shop-view-btn"
+                    >
+                        View Details
+                    </a>
+
+                    {% if product.stock_quantity > 0 %}
+
+                        <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                            {% csrf_token %}
+
+                            <button type="submit" class="shop-cart-btn">
+                                + Add to Cart
+                            </button>
+                        </form>
+
+                    {% else %}
+
+                        <button class="shop-cart-btn disabled-btn" disabled>
+                            Unavailable
+                        </button>
+
+                    {% endif %}
+
+                </div>
+
             </div>
+
         </div>
+
         {% empty %}
-        <p>No products match your search.</p>
+
+        <div class="empty-shop">
+            <span>🚣</span>
+            <h3>No Products Found</h3>
+            <p>We couldn't find any products matching your filters.</p>
+            <a href="{% url 'product_list' %}">View All Products</a>
+        </div>
+
         {% endfor %}
-      </div>
+
+    </div>
+
 </section>
+
 {% endblock %}

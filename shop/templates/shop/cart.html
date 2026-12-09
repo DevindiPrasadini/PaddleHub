@@ -1,67 +1,164 @@
+
 {% extends 'shop/base.html' %}
 
 {% block title %}Shopping Cart | PaddleHub{% endblock %}
 
 {% block content %}
 
-<section class="shop-section">
-    <h1>Your Shopping Cart</h1>
+<section class="cart-page">
+
+    <div class="cart-page-heading">
+        <span class="section-eyebrow">YOUR SELECTION</span>
+        <h1>Your Shopping Cart</h1>
+        <p>Review your adventure essentials before checking out.</p>
+    </div>
 
     {% if cart_items %}
 
-    <div class="cart-container">
-        {% for item in cart_items %}
+    <div class="cart-layout">
 
-        <div class="cart-item">
-            {% if item.product.image %}
-            <img 
-            src="{{ item.product.image.url }}"
-            alt="{{ item.product.make }} {{ item.product.model }}"
-            class="cart-product-image">
+        <!-- Cart Items -->
+        <div class="cart-items-section">
 
-            {% else %}
-            <div class="no-image">No Image Available</div>
-            {% endif %}
-            <div class="cart-item-info">
-                <h3>{{ item.product.make }} {{ item.product.model}}</h3>
-
-                <form method="POST" action="{% url 'update_cart' item.product.id %}" class="quantity-form">
-                    {% csrf_token %}
-
-                    <label>Quantity:</label>
-
-                    <button type="submit" name="quantity" value="{{ item.quantity|add:'-1'}}" class="quantity-btn">-</button>
-
-                    <span>{{ item.quantity }}</span>
-
-                     <button type="submit" name="quantity" value="{{ item.quantity|add:'1'}}" class="quantity-btn">+</button>
-                    </form>
-                <p>Price: Rs. {{ item.product.price }}</p>
-                <p>Subtotal: Rs. {{ item.subtotal }}</p>
-
-                <form method="POST" action="{% url 'remove_from_cart' item.product.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn remove-btn">
-                        Remove
-                    </button>
-                </form>
+            <div class="cart-items-heading">
+                <h2>Cart Items</h2>
+                <span>{{ cart_items|length }} item{{ cart_items|length|pluralize }}</span>
             </div>
+
+            {% for item in cart_items %}
+
+            <div class="cart-item">
+
+                <div class="cart-image-wrapper">
+                    {% if item.product.image %}
+                        <img
+                            src="{{ item.product.image.url }}"
+                            alt="{{ item.product.make }} {{ item.product.model }}"
+                            class="cart-product-image">
+                    {% else %}
+                        <div class="no-image">No Image Available</div>
+                    {% endif %}
+                </div>
+
+                <div class="cart-item-info">
+
+                    <div class="cart-product-details">
+                        <span class="cart-product-type">
+                            {{ item.product.product_type }}
+                        </span>
+
+                        <h3>{{ item.product.make }} {{ item.product.model }}</h3>
+
+                        <p class="cart-unit-price">
+                            Rs. {{ item.product.price }} per item
+                        </p>
+                    </div>
+
+                    <div class="cart-item-bottom">
+
+                        <form method="POST"
+                              action="{% url 'update_cart' item.product.id %}"
+                              class="quantity-form">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    name="quantity"
+                                    value="{{ item.quantity|add:'-1' }}"
+                                    class="quantity-btn"
+                                    aria-label="Decrease quantity">
+                                −
+                            </button>
+
+                            <span class="quantity-value">
+                                {{ item.quantity }}
+                            </span>
+
+                            <button type="submit"
+                                    name="quantity"
+                                    value="{{ item.quantity|add:'1' }}"
+                                    class="quantity-btn"
+                                    aria-label="Increase quantity">
+                                +
+                            </button>
+
+                        </form>
+
+                        <form method="POST"
+                              action="{% url 'remove_from_cart' item.product.id %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="remove-btn">
+                                <span>×</span> Remove
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <div class="cart-item-subtotal">
+                    <span>Subtotal</span>
+                    <strong>Rs. {{ item.subtotal }}</strong>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+            <a href="{% url 'product_list' %}" class="continue-shopping">
+                ← Continue Shopping
+            </a>
+
         </div>
-        {% endfor %}
 
-        <div class="cart-total">
-            <h2>Total: Rs. {{ total }}</h2>
-        </div>
 
-        <a href="{% url 'product_list' %}" class="btn">Continue Shopping</a>
-        <a href="{% url 'checkout' %}" class="btn">Proceed to Checkout</a>
+        <!-- Order Summary -->
+        <aside class="cart-summary">
 
+            <h2>Order Summary</h2>
+
+            <div class="summary-row">
+                <span>Items</span>
+                <span>{{ cart_items|length }}</span>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-total">
+                <span>Total</span>
+                <strong>Rs. {{ total }}</strong>
+            </div>
+
+            <a href="{% url 'checkout' %}" class="checkout-btn">
+                Proceed to Checkout <span>→</span>
+            </a>
+
+            <div class="cart-security-note">
+                <span>🔒</span>
+                <p>Secure checkout. Your order details are protected.</p>
+            </div>
+
+        </aside>
 
     </div>
+
     {% else %}
-    <p>Your shopping cart is currently empty.</p>
-    <a href="{% url 'product_list' %}" class="btn">Browse Products</a>
+
+    <div class="empty-cart">
+        <div class="empty-cart-icon">🛒</div>
+        <h2>Your cart is waiting for an adventure!</h2>
+        <p>You haven't added any kayaks or canoes yet.</p>
+
+        <a href="{% url 'product_list' %}" class="checkout-btn">
+            Explore Products →
+        </a>
+    </div>
+
     {% endif %}
+
 </section>
 
 {% endblock %}
