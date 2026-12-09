@@ -58,6 +58,7 @@ class TrialBooking(models.Model):
         on_delete=models.CASCADE,
         related_name='trial_booking'
     )
+
     booking_date = models.DateField()
     participants = models.PositiveIntegerField(default=1)
     message = models.TextField(blank=True)
@@ -65,19 +66,19 @@ class TrialBooking(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def clean(self):
-       if self.booking_date:
-           if self.booking_date.weekday() !=5:
-               raise ValidationError(
-                   "Trial sessions are only available on Saturdays."
-               )
+        if self.booking_date:
+            if self.booking_date.weekday() != 5:
+                raise ValidationError(
+                    "Trial sessions are only available on Saturdays."
+                )
 
-           if self.booking_date <= timezone.localdate():
-               raise ValidationError(
-                   "Please select a future date."
-               )
-           
-           def __str_(self):
-               return f"{self.customer_name} - {self.product}"
+            if self.booking_date <= timezone.localdate():
+                raise ValidationError(
+                    "Please select a future date."
+                )
+
+    def __str__(self):
+        return f"{self.customer_name} - {self.product}"
 
 
 #enquiry model

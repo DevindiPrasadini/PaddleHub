@@ -8,7 +8,7 @@ from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 
-from .forms import EnquiryForm
+from .forms import EnquiryForm, TrialBookingForm
 import random
 import io
 import secrets
@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 from django.http import HttpResponse, JsonResponse
 
 from django.core.mail import send_mail
+from django.core.exceptions import ValidationError
 
 def home(request):
     products = Product.objects.filter(
@@ -453,3 +454,38 @@ def enquiry(request):
     return render(request, 'shop/enquiry.html', {
         'form': form
     })
+
+
+def trial_booking(request):
+
+    if request.method == 'POST':
+        form = TrialBookingForm(request.POST)
+
+        if form.is_valid():
+            booking = form.save(commit=False)
+
+            try:
+                booking.full_clean()
+                booking.save()
+
+                messages.success(
+                    request,
+                    'Your trial booking has been submitted successfully!'
+                )
+
+                return redirect('trial_booking_success')
+
+            except ValidationError as error:
+                for message in error.messages:
+                    form.add_error('booking_date', message)
+
+    else:
+        form = TrialBookingForm()
+
+    return render(request, 'shop/trial_booking.html', {
+        'form': form
+    })
+
+
+def trial_booking_success(request):
+    return render(request, 'shop/trial_booking_success.html')

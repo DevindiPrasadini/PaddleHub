@@ -17,5 +17,6 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(next_page='home'), name='logout'),
     path('enquiry/', views.enquiry, name='enquiry'),
     path('captcha-image/', views.captcha_image, name='captcha_image'),
-   
+    path('trial-booking/', views.trial_booking, name='trial_booking'),
+    path('trial-booking/success/', views.trial_booking_success, name='trial_booking_success'),
 ]
