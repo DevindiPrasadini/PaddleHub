@@ -1,12 +1,28 @@
 
 from django.test import TestCase
-from .models import Product, Order, Enquiry, TrialBooking
-from django.core import mail
-from datetime import date, timedelta
+from django.urls import reverse
+from django.contrib.auth.models import User
 from django.contrib.admin.sites import site
+from django.core import mail
+from django.core.exceptions import ValidationError
+
+from datetime import date, timedelta
+
+from .models import (
+    Product,
+    Order,
+    OrderItem,
+    Enquiry,
+    TrialBooking
+)
+
 from .admin import OrderItemInline
 
-#product test
+
+# =====================================================
+# PRODUCT MODEL TESTS
+# =====================================================
+
 class ProductModelTests(TestCase):
 
     def setUp(self):
@@ -15,7 +31,7 @@ class ProductModelTests(TestCase):
             model="Explorer 300",
             product_type="Kayak",
             price=75000,
-            construction_type="Plyethylene",
+            construction_type="Polyethylene",
             description="A beginner-friendly kayak.",
             stock_quantity=10,
             is_available=True
@@ -33,10 +49,84 @@ class ProductModelTests(TestCase):
         self.assertEqual(self.product.stock_quantity, 10)
 
 
-from django.contrib.auth.models import User
-from .models import Order
+# =====================================================
+# PRODUCT CONSTRUCTION TYPE TESTS
+# =====================================================
 
-#order model test
+class ProductConstructionTypeTests(TestCase):
+
+    def create_product(self, construction_type, other_type=''):
+        return Product.objects.create(
+            make='Aqua',
+            model='Custom Explorer',
+            product_type='Kayak',
+            price=85000,
+            construction_type=construction_type,
+            other_construction_type=other_type,
+            description='Test product',
+            stock_quantity=5,
+            is_available=True
+        )
+
+    def test_other_construction_type_can_be_saved(self):
+        product = self.create_product('Other', 'Wood')
+
+        self.assertEqual(product.construction_type, 'Other')
+        self.assertEqual(product.other_construction_type, 'Wood')
+
+    def test_display_construction_type_shows_custom_value(self):
+        product = self.create_product('Other', 'Wood')
+
+        self.assertEqual(
+            product.display_construction_type,
+            'Wood'
+        )
+
+    def test_display_construction_type_shows_selected_choice(self):
+        product = self.create_product('Polyethylene')
+
+        self.assertEqual(
+            product.display_construction_type,
+            'Polyethylene'
+        )
+
+    def test_other_construction_type_is_required(self):
+        product = Product(
+            make='Aqua',
+            model='Custom Explorer',
+            product_type='Kayak',
+            price=85000,
+            construction_type='Other',
+            other_construction_type='',
+            description='Test product',
+            stock_quantity=5,
+            is_available=True
+        )
+
+        with self.assertRaises(ValidationError):
+            product.clean()
+
+    def test_other_construction_type_is_cleared_for_standard_type(self):
+        product = Product(
+              make='Aqua',
+              model='Custom Explorer',
+              product_type='Kayak',
+              price=85000,
+              construction_type='Polyethylene',
+              other_construction_type='Wood',
+              description='Test product',
+              stock_quantity=5,
+              is_available=True
+         )
+
+        product.clean()
+
+        self.assertEqual(product.other_construction_type, '')
+
+# =====================================================
+# ORDER MODEL TESTS
+# =====================================================
+
 class OrderModelTests(TestCase):
 
     def setUp(self):
@@ -68,10 +158,67 @@ class OrderModelTests(TestCase):
     def test_order_belongs_to_user(self):
         self.assertEqual(self.order.user, self.user)
 
-#register and login test
 
-from django.urls import reverse
+# =====================================================
+# ORDER ITEM TESTS
+# =====================================================
 
+class OrderItemTests(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='orderitemuser',
+            password='TestPassword123'
+        )
+
+        self.product = Product.objects.create(
+            make='Aqua',
+            model='Explorer 300',
+            product_type='Kayak',
+            price=75000,
+            construction_type='Polyethylene',
+            description='Test kayak',
+            stock_quantity=5,
+            is_available=True
+        )
+
+        self.order = Order.objects.create(
+            user=self.user,
+            customer_name='Test Customer',
+            email='test@example.com',
+            phone='0771234567',
+            delivery_address='Colombo',
+            total_price=150000
+        )
+
+    def test_order_item_creation(self):
+        item = OrderItem.objects.create(
+            order=self.order,
+            product=self.product,
+            product_name='Aqua Explorer 300',
+            quantity=2,
+            price=75000
+        )
+
+        self.assertEqual(item.order, self.order)
+        self.assertEqual(item.product, self.product)
+        self.assertEqual(item.quantity, 2)
+
+    def test_order_item_keeps_product_name(self):
+        item = OrderItem.objects.create(
+            order=self.order,
+            product=self.product,
+            product_name='Aqua Explorer 300',
+            quantity=1,
+            price=75000
+        )
+
+        self.assertEqual(item.product_name, 'Aqua Explorer 300')
+
+
+# =====================================================
+# AUTHENTICATION TESTS
+# =====================================================
 
 class AuthenticationTests(TestCase):
 
@@ -84,11 +231,14 @@ class AuthenticationTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_user_can_register(self):
-        response = self.client.post(reverse('register'), {
-            'username': 'newcustomer',
-            'password1': 'StrongPass123!',
-            'password2': 'StrongPass123!'
-        })
+        self.client.post(
+            reverse('register'),
+            {
+                'username': 'newcustomer',
+                'password1': 'StrongPass123!',
+                'password2': 'StrongPass123!'
+            }
+        )
 
         self.assertTrue(
             User.objects.filter(username='newcustomer').exists()
@@ -112,7 +262,9 @@ class AuthenticationTests(TestCase):
         self.assertEqual(response.status_code, 302)
 
 
-#shoping cart
+# =====================================================
+# SHOPPING CART TESTS
+# =====================================================
 
 class ShoppingCartTests(TestCase):
 
@@ -124,6 +276,7 @@ class ShoppingCartTests(TestCase):
 
     def test_cart_requires_login(self):
         response = self.client.get(reverse('cart'))
+
         self.assertRedirects(
             response,
             reverse('login') + '?next=' + reverse('cart')
@@ -147,7 +300,10 @@ class ShoppingCartTests(TestCase):
         response = self.client.get(reverse('cart'))
         self.assertEqual(response.status_code, 200)
 
-#shopping cart tests
+
+# =====================================================
+# CART FUNCTIONALITY TESTS
+# =====================================================
 
 class CartFunctionalityTests(TestCase):
 
@@ -162,7 +318,7 @@ class CartFunctionalityTests(TestCase):
             model="Explorer 300",
             product_type="Kayak",
             price=75000,
-            construction_type="Plastic",
+            construction_type="Polyethylene",
             description="Test kayak",
             stock_quantity=10,
             is_available=True
@@ -235,7 +391,10 @@ class CartFunctionalityTests(TestCase):
         cart = self.client.session['cart']
         self.assertNotIn(str(self.product.id), cart)
 
-#checkout test
+
+# =====================================================
+# CHECKOUT TESTS
+# =====================================================
 
 class CheckoutTests(TestCase):
 
@@ -250,7 +409,7 @@ class CheckoutTests(TestCase):
             model="Explorer 300",
             product_type="Kayak",
             price=75000,
-            construction_type="Plastic",
+            construction_type="Polyethylene",
             description="Test kayak",
             stock_quantity=10,
             is_available=True
@@ -270,12 +429,10 @@ class CheckoutTests(TestCase):
         self.add_product_to_cart()
 
         response = self.client.get(reverse('checkout'))
-
         self.assertEqual(response.status_code, 200)
 
     def test_empty_cart_redirects_to_cart(self):
         response = self.client.get(reverse('checkout'))
-
         self.assertRedirects(response, reverse('cart'))
 
     def test_incomplete_details_do_not_create_order(self):
@@ -308,6 +465,7 @@ class CheckoutTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+
         self.assertEqual(
             Order.objects.filter(user=self.user).count(), 1
         )
@@ -335,15 +493,16 @@ class CheckoutTests(TestCase):
         self.assertEqual(self.product.stock_quantity, 8)
         self.assertEqual(self.client.session.get('cart', {}), {})
 
-#captcha test
+
+# =====================================================
+# ENQUIRY AND CAPTCHA TESTS
+# =====================================================
 
 class EnquiryAndCaptchaTests(TestCase):
 
     def setUp(self):
-        # Generate a CAPTCHA through the enquiry page
         self.client.get(reverse('enquiry'))
 
-        # Use a predictable CAPTCHA for testing
         session = self.client.session
         session['captcha_code'] = 'ABCDEF'
         session.save()
@@ -366,10 +525,7 @@ class EnquiryAndCaptchaTests(TestCase):
         data = self.valid_data.copy()
         data['captcha_answer'] = 'WRONG1'
 
-        response = self.client.post(
-            reverse('enquiry'),
-            data
-        )
+        response = self.client.post(reverse('enquiry'), data)
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Enquiry.objects.count(), 0)
@@ -410,7 +566,10 @@ class EnquiryAndCaptchaTests(TestCase):
         self.assertEqual(Enquiry.objects.count(), 1)
         self.assertEqual(len(mail.outbox), 1)
 
-#trial booking tests
+
+# =====================================================
+# TRIAL BOOKING TESTS
+# =====================================================
 
 class TrialBookingTests(TestCase):
 
@@ -426,7 +585,6 @@ class TrialBookingTests(TestCase):
             is_available=True
         )
 
-        # Find the next future Saturday
         today = date.today()
         days_until_saturday = (5 - today.weekday()) % 7
 
@@ -449,7 +607,6 @@ class TrialBookingTests(TestCase):
 
     def test_trial_booking_page_loads(self):
         response = self.client.get(reverse('trial_booking'))
-
         self.assertEqual(response.status_code, 200)
 
     def test_valid_booking_is_saved(self):
@@ -471,10 +628,7 @@ class TrialBookingTests(TestCase):
         data = self.valid_data.copy()
         data['booking_date'] = weekday.isoformat()
 
-        response = self.client.post(
-            reverse('trial_booking'),
-            data
-        )
+        response = self.client.post(reverse('trial_booking'), data)
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(TrialBooking.objects.count(), 0)
@@ -485,10 +639,7 @@ class TrialBookingTests(TestCase):
         data = self.valid_data.copy()
         data['booking_date'] = past_saturday.isoformat()
 
-        response = self.client.post(
-            reverse('trial_booking'),
-            data
-        )
+        response = self.client.post(reverse('trial_booking'), data)
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(TrialBooking.objects.count(), 0)
@@ -497,10 +648,7 @@ class TrialBookingTests(TestCase):
         data = self.valid_data.copy()
         data['participants'] = 11
 
-        response = self.client.post(
-            reverse('trial_booking'),
-            data
-        )
+        response = self.client.post(reverse('trial_booking'), data)
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(TrialBooking.objects.count(), 0)
@@ -509,10 +657,7 @@ class TrialBookingTests(TestCase):
         data = self.valid_data.copy()
         data['participants'] = 0
 
-        response = self.client.post(
-            reverse('trial_booking'),
-            data
-        )
+        response = self.client.post(reverse('trial_booking'), data)
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(TrialBooking.objects.count(), 0)
@@ -524,7 +669,10 @@ class TrialBookingTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
 
-#product browsing tests
+
+# =====================================================
+# PRODUCT BROWSING TESTS
+# =====================================================
 
 class ProductBrowsingTests(TestCase):
 
@@ -586,12 +734,10 @@ class ProductBrowsingTests(TestCase):
 
     def test_product_list_page_loads(self):
         response = self.client.get(reverse('product_list'))
-
         self.assertEqual(response.status_code, 200)
 
     def test_available_products_are_displayed(self):
         response = self.client.get(reverse('product_list'))
-
         products = list(response.context['products'])
 
         self.assertIn(self.product1, products)
@@ -600,7 +746,6 @@ class ProductBrowsingTests(TestCase):
 
     def test_unavailable_and_out_of_stock_products_are_hidden(self):
         response = self.client.get(reverse('product_list'))
-
         products = list(response.context['products'])
 
         self.assertNotIn(self.unavailable_product, products)
@@ -691,21 +836,34 @@ class ProductBrowsingTests(TestCase):
 
     def test_unavailable_product_detail_returns_404(self):
         response = self.client.get(
-            reverse(
-                'product_detail',
-                args=[self.unavailable_product.id]
-            )
+            reverse('product_detail', args=[self.unavailable_product.id])
         )
 
         self.assertEqual(response.status_code, 404)
 
-    def test_home_page_loads(self):
-        response = self.client.get(reverse('home'))
+    def test_out_of_stock_product_detail_returns_404(self):
+        response = self.client.get(
+            reverse('product_detail', args=[self.out_of_stock_product.id])
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_available_product_detail_is_accessible(self):
+        response = self.client.get(
+            reverse('product_detail', args=[self.product1.id])
+        )
 
         self.assertEqual(response.status_code, 200)
 
+    def test_home_page_loads(self):
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
 
-#order history test
+
+# =====================================================
+# ORDER HISTORY TESTS
+# =====================================================
+
 class OrderHistoryTests(TestCase):
 
     def setUp(self):
@@ -734,6 +892,7 @@ class OrderHistoryTests(TestCase):
         response = self.client.get(reverse('my_orders'))
 
         self.assertEqual(response.status_code, 302)
+
         self.assertRedirects(
             response,
             f"{reverse('login')}?next={reverse('my_orders')}"
@@ -748,7 +907,7 @@ class OrderHistoryTests(TestCase):
         response = self.client.get(reverse('my_orders'))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, f'Order #{self.order.id}')
+        self.assertContains(response, f'ORDER #{self.order.id}')
         self.assertContains(response, 'Pending')
 
     def test_user_only_sees_own_orders(self):
@@ -770,7 +929,7 @@ class OrderHistoryTests(TestCase):
 
         response = self.client.get(reverse('my_orders'))
 
-        self.assertContains(response, f'Order #{self.order.id}')
+        self.assertContains(response, f'ORDER #{self.order.id}')
         self.assertNotContains(response, 'Customer Two')
 
     def test_user_can_view_own_order_details(self):
@@ -784,7 +943,7 @@ class OrderHistoryTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, f'Order #{self.order.id}')
+        self.assertContains(response, f'ORDER #{self.order.id}')
         self.assertContains(response, 'Customer One')
         self.assertContains(response, 'Colombo, Sri Lanka')
 
@@ -842,9 +1001,15 @@ class OrderHistoryTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Cancelled')
-        self.assertContains(response, 'Your order has been cancelled.')
+        self.assertContains(
+            response,
+            'Your order has been cancelled.'
+        )
 
-#admin tests
+
+# =====================================================
+# ADMIN FUNCTIONALITY TESTS
+# =====================================================
 
 class AdminFunctionalityTests(TestCase):
 
@@ -884,7 +1049,6 @@ class AdminFunctionalityTests(TestCase):
 
     def test_admin_login_required_for_product_management(self):
         response = self.client.get('/admin/shop/product/')
-
         self.assertEqual(response.status_code, 302)
 
     def test_admin_can_access_product_management(self):
@@ -894,7 +1058,6 @@ class AdminFunctionalityTests(TestCase):
         )
 
         response = self.client.get('/admin/shop/product/')
-
         self.assertEqual(response.status_code, 200)
 
     def test_admin_can_access_order_management(self):
@@ -904,7 +1067,6 @@ class AdminFunctionalityTests(TestCase):
         )
 
         response = self.client.get('/admin/shop/order/')
-
         self.assertEqual(response.status_code, 200)
 
     def test_order_status_is_editable_in_admin(self):

@@ -404,3 +404,30 @@
 .product-detail-actions a {
     white-space: nowrap;
 }
+.product-detail-info > a.back-to-shop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    margin-top: 14px;
+    padding: 10px 18px;
+
+    border: 1px solid #087E83;
+    border-radius: 8px;
+
+    background: white;
+    color: #087E83;
+    text-decoration: none;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: all 0.25s ease;
+}
+
+.product-detail-info > a.back-to-shop:hover {
+    background: #087E83;
+    color: white;
+    text-decoration: none;
+    transform: translateY(-2px);
+}
