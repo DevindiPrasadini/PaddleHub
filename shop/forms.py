@@ -5,7 +5,7 @@ from .models import Enquiry, TrialBooking
 
 
 from django import forms
-from .models import Enquiry, TrialBooking
+from .models import Enquiry, TrialBooking, Product
 
 
 class EnquiryForm(forms.ModelForm):
@@ -36,24 +36,42 @@ class EnquiryForm(forms.ModelForm):
     class Meta:
         model = Enquiry
         fields = ['name', 'email', 'subject', 'message']
+        widgets = {
+            'subject': forms.TextInput(attrs={
+                'placeholder': 'Enquiry subject'
+            }),
+            'message': forms.Textarea(attrs={
+                'placeholder': 'Write your message...'
+            }),
+        }
+
+
+class ProductAdminForm(forms.ModelForm):
 
     class Meta:
-        model = Enquiry
-        fields = ['name', 'email', 'subject', 'message']
-        widgets = {
-           'name': forms.TextInput(attrs={
-           'placeholder': 'Your full name',
-           'required': 'required'
-         }),
-           'subject': forms.TextInput(attrs={
-           'placeholder': 'Enquiry subject',
-           'required': 'required'
-        }),
-           'message': forms.Textarea(attrs={
-            'placeholder': 'Write your message...'
-        }),
-   }
+        model = Product
+        fields = '__all__'
 
+    def clean(self):
+        cleaned_data = super().clean()
+
+        construction_type = cleaned_data.get('construction_type')
+        other_construction_type = cleaned_data.get(
+            'other_construction_type'
+        )
+
+        if construction_type == 'Other' and not (
+            other_construction_type or ''
+        ).strip():
+            self.add_error(
+                'other_construction_type',
+                'Please enter the construction type.'
+            )
+
+        if construction_type != 'Other':
+            cleaned_data['other_construction_type'] = ''
+
+        return cleaned_data
 
 class TrialBookingForm(forms.ModelForm):
 

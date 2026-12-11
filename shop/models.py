@@ -1,21 +1,24 @@
+
 from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.contrib.auth.models import User
 
-#product model
+
+# Product model
 class Product(models.Model):
 
     PRODUCT_TYPES = [
-        ('Canoe','Canoe'),
-        ('Kayak','Kayak'),
+        ('Canoe', 'Canoe'),
+        ('Kayak', 'Kayak'),
     ]
 
-    CONSTRUCTION_TYPES =[
-        ('Polyethylene','Polyethylene'),
-        ('Fibreglass','Fibreglass'),
-        ('Composite','Composite'),
-        ('Inflatable','Inflatable'),
+    CONSTRUCTION_TYPES = [
+        ('Polyethylene', 'Polyethylene'),
+        ('Fibreglass', 'Fibreglass'),
+        ('Composite', 'Composite'),
+        ('Inflatable', 'Inflatable'),
+        ('Other', 'Other'),
     ]
 
     make = models.CharField(max_length=100)
@@ -36,6 +39,12 @@ class Product(models.Model):
         choices=CONSTRUCTION_TYPES
     )
 
+    other_construction_type = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="Enter the construction type if you selected Other."
+    )
+
     image = models.ImageField(upload_to='products/')
 
     description = models.TextField()
@@ -44,11 +53,28 @@ class Product(models.Model):
 
     is_available = models.BooleanField(default=True)
 
+    @property
+    def display_construction_type(self):
+        if self.construction_type == 'Other' and self.other_construction_type:
+            return self.other_construction_type
+        return self.get_construction_type_display()
+
+    def clean(self):
+        if self.construction_type == 'Other' and not self.other_construction_type.strip():
+            raise ValidationError({
+                'other_construction_type': 'Please enter the construction type.'
+            })
+
+        if self.construction_type != 'Other':
+            self.other_construction_type = ''
+
     def __str__(self):
         return f"{self.make} {self.model}"
 
-#trial booking model
+
+# Trial booking model
 class TrialBooking(models.Model):
+
     customer_name = models.CharField(max_length=100)
     email = models.EmailField()
     phone = models.CharField(max_length=20)
@@ -81,8 +107,9 @@ class TrialBooking(models.Model):
         return f"{self.customer_name} - {self.product}"
 
 
-#enquiry model
+# Enquiry model
 class Enquiry(models.Model):
+
     name = models.CharField(max_length=100)
     email = models.EmailField()
     subject = models.CharField(max_length=200)
@@ -94,31 +121,31 @@ class Enquiry(models.Model):
         return self.subject
 
 
-#order model
+# Order model
 class Order(models.Model):
 
     user = models.ForeignKey(
-        User, 
+        User,
         on_delete=models.CASCADE,
         related_name='orders',
         null=True,
         blank=True
     )
 
-    ORDER_STATUS =[
-        ('Pending','Pending'),
-        ('Confirmed','Confirmed'),
-        ('Dispatched','Dispatched'),
-        ('Completed','Completed'),
-        ('Cancelled','Cancelled'),
+    ORDER_STATUS = [
+        ('Pending', 'Pending'),
+        ('Confirmed', 'Confirmed'),
+        ('Dispatched', 'Dispatched'),
+        ('Completed', 'Completed'),
+        ('Cancelled', 'Cancelled'),
     ]
 
     PAYMENT_METHODS = [
-        ('COD','Cash on Delivery'),
+        ('COD', 'Cash on Delivery'),
     ]
 
     customer_name = models.CharField(max_length=100)
-    email  = models.EmailField()
+    email = models.EmailField()
     phone = models.CharField(max_length=20)
     delivery_address = models.TextField()
 
@@ -145,7 +172,8 @@ class Order(models.Model):
     def __str__(self):
         return f"Order #{self.id} - {self.customer_name}"
 
-#order item model
+
+# Order item model
 class OrderItem(models.Model):
 
     order = models.ForeignKey(

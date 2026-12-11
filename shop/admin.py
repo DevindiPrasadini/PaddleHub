@@ -1,11 +1,31 @@
 from django.contrib import admin
 from .models import Product,TrialBooking,Enquiry,Order,OrderItem
+from .forms import ProductAdminForm
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('make', 'model', 'product_type', 'price','stock_quantity','is_available')
-    list_filter = ('product_type', 'construction_type', 'is_available')
-    search_fields = ('make','model')
+
+    form = ProductAdminForm
+
+    list_display = (
+        'make',
+        'model',
+        'product_type',
+        'construction_type',
+        'other_construction_type',
+        'price',
+        'stock_quantity',
+        'is_available'
+    )
+
+    list_filter = (
+        'product_type',
+        'construction_type',
+        'is_available'
+    )
+
+    search_fields = ('make', 'model')
+
     ordering = ('price',)
 
 @admin.register(Enquiry)
