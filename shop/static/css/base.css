@@ -1,8 +1,3 @@
-
-/* =========================================
-   PADDLEHUB - GLOBAL DESIGN SYSTEM
-========================================= */
-
 :root {
     --ocean-navy: #102A43;
     --ocean-dark: #0B1F33;
@@ -48,9 +43,6 @@ main {
 }
 
 
-/* =========================================
-   NAVIGATION
-========================================= */
 
 .site-header {
     position: sticky;
@@ -212,9 +204,7 @@ main {
 }
 
 
-/* =========================================
-   GLOBAL BUTTONS
-========================================= */
+
 
 .btn {
     display: inline-block;
@@ -236,9 +226,6 @@ main {
 }
 
 
-/* =========================================
-   GLOBAL GLASS PANEL
-========================================= */
 
 .glass-panel {
     background: rgba(255, 255, 255, 0.78);
@@ -250,9 +237,7 @@ main {
 }
 
 
-/* =========================================
-   PROFILE DROPDOWN
-========================================= */
+/* profile dropdown */
 
 .profile-menu {
     position: relative;
@@ -478,9 +463,7 @@ main {
 }
 
 
-/* =========================================
-   FOOTER
-========================================= */
+/* footer */
 
 .site-footer {
     margin-top: 65px;
@@ -533,9 +516,7 @@ main {
 }
 
 
-/* =========================================
-   RESPONSIVE GLOBAL STYLES
-========================================= */
+
 
 @media (max-width: 1050px) {
     .navbar {
@@ -609,7 +590,7 @@ main {
 .nav-login-btn:hover {
     background: rgba(255, 255, 255, 0.12);
 }
-/* Login link - match existing navigation style */
+
 
 .nav-login {
     display: inline-flex;
@@ -629,7 +610,7 @@ main {
     background: rgba(255, 255, 255, 0.13);
 }
 
-/* Keep original Get Started button styling */
+
 
 .nav-register {
     color: white;

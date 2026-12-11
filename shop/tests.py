@@ -19,9 +19,7 @@ from .models import (
 from .admin import OrderItemInline
 
 
-# =====================================================
-# PRODUCT MODEL TESTS
-# =====================================================
+
 
 class ProductModelTests(TestCase):
 
@@ -49,9 +47,6 @@ class ProductModelTests(TestCase):
         self.assertEqual(self.product.stock_quantity, 10)
 
 
-# =====================================================
-# PRODUCT CONSTRUCTION TYPE TESTS
-# =====================================================
 
 class ProductConstructionTypeTests(TestCase):
 
@@ -123,9 +118,7 @@ class ProductConstructionTypeTests(TestCase):
 
         self.assertEqual(product.other_construction_type, '')
 
-# =====================================================
-# ORDER MODEL TESTS
-# =====================================================
+
 
 class OrderModelTests(TestCase):
 
@@ -159,9 +152,7 @@ class OrderModelTests(TestCase):
         self.assertEqual(self.order.user, self.user)
 
 
-# =====================================================
-# ORDER ITEM TESTS
-# =====================================================
+
 
 class OrderItemTests(TestCase):
 
