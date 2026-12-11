@@ -53,45 +53,53 @@
                 <h2>Rs. {{ product.price|floatformat:2 }}</h2>
             </div>
 
+            <!-- Product Availability -->
+
             <div class="product-availability">
 
-                {% if product.stock_quantity > 0 %}
+                {% if product.is_available and product.stock_quantity > 0 %}
+
                     <span class="availability-dot"></span>
                     <strong>In Stock</strong>
-                    <span>{{ product.stock_quantity }} available</span>
+                    <span>{{ product.stock_quantity }} units available</span>
+
                 {% else %}
+
                     <span class="availability-dot unavailable"></span>
                     <strong>Out of Stock</strong>
+
                 {% endif %}
 
             </div>
 
+            <!-- Product Actions -->
+
             <div class="product-detail-actions">
 
-                {% if product.stock_quantity > 0 %}
+                {% if product.is_available and product.stock_quantity > 0 %}
 
                     <form method="POST" action="{% url 'add_to_cart' product.id %}">
                         {% csrf_token %}
 
                         <button type="submit" class="detail-add-cart-btn">
-                            ＋ Add to Cart
+                            Add to Cart
                         </button>
                     </form>
 
+                    <a href="{% url 'trial_booking_product' product.id %}"
+                       class="detail-trial-btn">
+                        Book a Trial
+                    </a>
+
                 {% else %}
 
-                    <button class="detail-add-cart-btn disabled-btn" disabled>
+                    <button type="button"
+                            class="detail-add-cart-btn disabled-btn"
+                            disabled>
                         Currently Unavailable
                     </button>
 
                 {% endif %}
-
-                <a
-                    href="{% url 'trial_booking_product' product.id %}"
-                    class="detail-trial-btn"
-                >
-                    Book a Trial
-                </a>
 
             </div>
 
@@ -104,6 +112,7 @@
     </div>
 
     <!-- Description Section -->
+
     <div class="product-description-section">
 
         <div class="product-section-heading">
@@ -118,6 +127,7 @@
     </div>
 
     <!-- Specifications -->
+
     <div class="product-specifications-section">
 
         <div class="product-section-heading">
@@ -140,16 +150,23 @@
             <div class="specification-item">
                 <span>Availability</span>
 
-                {% if product.stock_quantity > 0 %}
+                {% if product.is_available and product.stock_quantity > 0 %}
                     <strong class="stock-available">In Stock</strong>
                 {% else %}
                     <strong class="stock-unavailable">Out of Stock</strong>
                 {% endif %}
+
             </div>
 
             <div class="specification-item">
                 <span>Available Quantity</span>
-                <strong>{{ product.stock_quantity }}</strong>
+
+                {% if product.is_available and product.stock_quantity > 0 %}
+                    <strong>{{ product.stock_quantity }} units</strong>
+                {% else %}
+                    <strong class="stock-unavailable">0 units</strong>
+                {% endif %}
+
             </div>
 
         </div>
@@ -157,6 +174,7 @@
     </div>
 
     <!-- Extra Information -->
+
     <div class="product-detail-note">
 
         <div>

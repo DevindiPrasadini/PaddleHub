@@ -21,18 +21,16 @@ from django.core.mail import send_mail
 from django.core.exceptions import ValidationError
 
 def home(request):
-    products = Product.objects.filter(
-        is_available=True,
-        stock_quantity__gt=0
-    )
+   
+    products = Product.objects.all()
     return render(request, 'shop/home.html', {
         'products' : products
     })
+
+
 def product_list(request):
-    products = Product.objects.filter(
-        is_available=True,
-        stock_quantity__gt=0
-    )
+    
+    products = Product.objects.all()
 
     #filter by make
     make = request.GET.get('make')
@@ -79,7 +77,7 @@ def product_detail(request, product_id):
     product = get_object_or_404(
         Product,
         id=product_id,
-        is_available=True
+        
     )
     return render(request, 'shop/product_detail.html',{
         'product':product
@@ -469,40 +467,72 @@ def enquiry(request):
         'form': form
     })
 
+
 def trial_booking(request, product_id=None):
+    selected_product = None
+
+    if product_id is not None:
+        selected_product = get_object_or_404(Product, id=product_id)
+
+        if not selected_product.is_available or selected_product.stock_quantity <= 0:
+            messages.error(
+                request,
+                'Trial bookings are unavailable for out-of-stock products.'
+            )
+            return redirect('product_detail', product_id=selected_product.id)
+
     if request.method == 'POST':
         form = TrialBookingForm(request.POST)
 
         if form.is_valid():
-            booking = form.save(commit=False)
+            product = form.cleaned_data.get('product')
 
-            try:
-                booking.full_clean()
-                booking.save()
-
-                messages.success(
-                    request,
-                    'Your trial booking has been submitted successfully!'
+            if product and (
+                not product.is_available or product.stock_quantity <= 0
+            ):
+                form.add_error(
+                    'product',
+                    'Trial bookings are unavailable for out-of-stock products.'
                 )
 
-                return redirect('trial_booking_success')
+            elif selected_product and product != selected_product:
+                form.add_error(
+                    'product',
+                    'Please select the product you are booking a trial for.'
+                )
 
-            except ValidationError as error:
-                for message in error.messages:
-                    form.add_error('booking_date', message)
+            else:
+                booking = form.save(commit=False)
+
+                try:
+                    booking.full_clean()
+                    booking.save()
+
+                    messages.success(
+                        request,
+                        'Your trial booking has been submitted successfully!'
+                    )
+
+                    return redirect('trial_booking_success')
+
+                except ValidationError as error:
+                    for message in error.messages:
+                        form.add_error('booking_date', message)
 
     else:
-        if product_id:
-            product = get_object_or_404(
-                Product,
-                id=product_id,
-                is_available=True
+        if selected_product:
+            form = TrialBookingForm(
+                initial={'product': selected_product}
             )
-            form = TrialBookingForm(initial={'product': product})
         else:
             form = TrialBookingForm()
 
-    return render(request, 'shop/trial_booking.html', {'form': form})
-    
+    return render(
+        request,
+        'shop/trial_booking.html',
+        {'form': form}
+    )
+
+ 
 def trial_booking_success(request):
     return render(request, 'shop/trial_booking_success.html')
