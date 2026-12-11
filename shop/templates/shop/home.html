@@ -85,8 +85,10 @@
                         <p class="price">Rs. {{ product.price }}</p>
                     </div>
 
-                    {% if product.stock_quantity > 0 %}
-                        <span class="stock available">In Stock</span>
+                    {% if product.is_available and product.stock_quantity > 0 %}
+                        <span class="stock available">
+                            {{ product.stock_quantity }} units available
+                        </span>
                     {% else %}
                         <span class="stock unavailable">Out of Stock</span>
                     {% endif %}
@@ -99,7 +101,7 @@
                         View Details
                     </a>
 
-                    {% if product.stock_quantity > 0 %}
+                    {% if product.is_available and product.stock_quantity > 0 %}
                     <form method="POST"
                           action="{% url 'add_to_cart' product.id %}">
                         {% csrf_token %}

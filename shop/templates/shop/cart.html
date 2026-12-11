@@ -43,6 +43,7 @@
                 <div class="cart-item-info">
 
                     <div class="cart-product-details">
+
                         <span class="cart-product-type">
                             {{ item.product.product_type }}
                         </span>
@@ -52,6 +53,18 @@
                         <p class="cart-unit-price">
                             Rs. {{ item.product.price }} per item
                         </p>
+
+                        <!-- Available Stock -->
+                        {% if item.product.is_available and item.product.stock_quantity > 0 %}
+                            <p class="cart-stock-available">
+                                {{ item.product.stock_quantity }} units available
+                            </p>
+                        {% else %}
+                            <p class="cart-stock-unavailable">
+                                Out of Stock
+                            </p>
+                        {% endif %}
+
                     </div>
 
                     <div class="cart-item-bottom">

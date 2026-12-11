@@ -50,7 +50,18 @@
             <div class="checkout-order-item">
                 <div>
                     <h3>{{ item.product.make }} {{ item.product.model }}</h3>
-                    <p>Quantity: {{ item.quantity }}</p>
+
+                    <p>Quantity in your order: {{ item.quantity }}</p>
+
+                    {% if item.product.is_available and item.product.stock_quantity > 0 %}
+                        <p class="cart-stock-available">
+                            {{ item.product.stock_quantity }} units currently available
+                        </p>
+                    {% else %}
+                        <p class="cart-stock-unavailable">
+                            Out of Stock
+                        </p>
+                    {% endif %}
                 </div>
 
                 <strong>Rs. {{ item.subtotal }}</strong>

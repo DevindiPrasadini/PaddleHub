@@ -371,3 +371,17 @@
         gap: 12px;
     }
 }
+
+.cart-stock-available {
+    color: #21834b;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+.cart-stock-unavailable {
+    color: #bd4141;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 6px;
+}
